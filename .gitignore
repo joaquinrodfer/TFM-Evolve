@@ -218,3 +218,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos originales Landsat (5,9 GB): se conservan solo en local.
+# Se ignoran para no subir binaries pesados a GitHub; ver data/README.md para obtenerlos.
+data/raw/*
+!data/raw/.gitkeep
+
+# URLs firmadas de EarthExplorer/USGS: caducan y pueden contener tokens de acceso.
+# Se regeneran siguiendo data/README.md en lugar de versionarse.
+landsat_sevilla_urls.tsv
+*_urls.tsv
+
+# Credenciales y configuración local de rutas: nunca se suben al repo.
+.env
+.env.local
+
+# Salidas temporales de procesamiento: no son la capa silver definitiva.
+*.tmp
+*.bak
+*.part
+
+# Archivos de sistema del explorador de Windows, irrelevantes para el proyecto.
+Thumbs.db
+Desktop.ini
+
+# NOTA: no se ignoran '*.tif' de forma global, porque los GeoTIFF limpios de
+# data/silver/ sí forman parte de la evidencia entregable de la Actividad 1.

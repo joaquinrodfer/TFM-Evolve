@@ -1,6 +1,6 @@
 # TFM Evolve
 
-**Estado:** 🟡 Exploración de ideas
+**Estado:** 🟢 Actividad 1 en curso — Islas de calor urbanas (UHI) en Sevilla
 
 ## Equipo
 
@@ -19,47 +19,103 @@ Ideas candidatas:
 2. Optimización de rutas de transporte público bajo demanda.
 3. Estudio de islas de calor urbanas y su relación con el arbolado.
 
+**Idea seleccionada para la Actividad 1:** la número 3, centrada en Sevilla y en la temperatura superficial (LST) diurna de Landsat 8/9 como muestra real de partida.
+
 ## Objetivo del proyecto
 
-_Por rellenar cuando se elija la idea: problema que resuelve, usuario principal y qué entrega el MVP._
+Detectar y caracterizar patrones de temperatura superficial (islas de calor) en Sevilla para identificar zonas calientes y priorizar actuaciones de mitigación (vegetación, sombra, materiales). El usuario principal es el técnico municipal de urbanismo y medio ambiente.
 
-## Estructura futura del repositorio
+**Alcance de esta entrega:** LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) de tres veranos (2023–2025) como muestra real para el análisis UHI. La selección es provisional pero viable; cualquier cambio de fuente o alcance se documenta aquí con su motivo.
 
-```
+## Entrega 1 — Python (fuentes, EDA y limpieza)
+
+Todos los elementos se enlazan desde este README, según pide la guía:
+
+| Elemento | Enlace | Estado |
+|---|---|---|
+| Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | pendiente |
+| Pipeline ejecutable | [`src/`](./src/) | en construcción |
+| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | pendiente |
+| Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | pendiente |
+| Dependencias | [`requirements.txt`](./requirements.txt) | pendiente |
+| Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
+
+Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` solo la exploración; el notebook **importa** funciones de `src/` para no duplicar el mismo proceso.
+
+## Muestra de datos y política de versionado
+
+- Fuente: Landsat 8/9 C2 L2, bandas `ST_B10` y `ST_QA` (más `QA_PIXEL` y `MTL.txt` para las escenas seleccionadas), descargadas desde EarthExplorer (USGS).
+- Muestra evaluable: 3 escenas, una por verano (julio de 2023, 2024 y 2025), sensor `LC08`, WRS-2 path/row `201034`, recortadas a ~8×8 km en torno a Sevilla (UTM 30N, EPSG:32630).
+- La descarga completa son 56 escenas × 2 bandas (5,9 GB). **El raw no se sube a GitHub**: se conserva en local en `data/raw/` y se documenta cómo obtenerlo en `data/README.md`.
+- La salida limpia se genera en `data/silver/` como CSV (principal), Parquet opcional y GeoTIFF limpio por escena. Original y resultado se mantienen separados.
+- Granularidad de la tabla: **una fila = un píxel de 30 m en una escena y fecha concretas**. Identificador: `(scene_id, fila, col)`.
+- LST es **temperatura superficial diurna**, no temperatura del aire; esta limitación se mantiene en todas las conclusiones.
+
+## Registro de decisiones
+
+| Fecha | Decisión | Por qué | Consecuencia |
+|---|---|---|---|
+| 2026-11-29 | Continuar en el repo de la actividad 0 | Lo pide la guía | No se crea un repo nuevo |
+| 2026-11-29 | El GeoTIFF es raw y no se entrega | 5,9 GB no caben en GitHub; la guía prohíbe subir raw | `data/raw/` ignorado; se suben instrucciones + silver pequeño |
+| 2026-11-29 | Tabla de 1 fila = 1 píxel para EDA y limpieza | En DS la unidad evaluable es tabular; permite histogramas, QA, validación y reutilización en SQL | `src/` produce la tabla; el GeoTIFF es vista derivada |
+| 2026-11-29 | 3 escenas (julio 2023/2024/2025), `LC08`, path/row `201034` | Comparables entre veranos; ~235.000 filas; ejecutable en minutos | Otras 53 escenas fuera de la muestra evaluable, documentadas |
+| 2026-11-29 | Descargar `QA_PIXEL` + `MTL.txt` para esas 3 escenas | Máscara real de nubes/sombras/saturación y escala oficial | Se añaden 6 ficheros; `ST_QA` queda como control secundario |
+| 2026-11-29 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
+| 2026-11-29 | Recorte ~8×8 km en torno a Sevilla, UTM 30N | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado aquí y en `data/README.md` |
+| 2026-11-29 | `data/README.md` obligatorio para justificar fuentes | La guía pide origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Se enlaza desde este README y desde `01_python.md` |
+| 2026-11-29 | `src/` para código, `notebooks/` para exploración | Convención del equipo; la guía prohíbe duplicar el proceso | El notebook importa `src/` |
+| 2026-11-29 | `.gitignore` con comentarios de por qué se ignora cada elemento | Evita subir raw, credenciales y temporales sin dejar dudas | Ver `.gitignore` |
+
+## Estructura del repositorio
+
+```text
 .
-├── README.md             # Este archivo
-├── data/                 # Datos (raw/ y processed/), no se versionan los pesados
-├── notebooks/            # Exploración y prototipos
-├── src/                  # Código del proyecto
-└── docs/
-    └── entrega/
-        └── 00_ideas.md   # Fichas de las 3 ideas de producto
+├── README.md                       # Este archivo: decisiones y enlaces
+├── specs_TODO.md                   # Hitos, reparto y checklist
+├── requirements.txt                # Librerías
+├── src/                            # Pipeline ejecutable de limpieza
+├── notebooks/                      # EDA, correlaciones y gráficos
+├── data/
+│   ├── README.md                   # Muestra, variables y generación de silver
+│   ├── raw/                        # Original local, NO versionado
+│   └── silver/                     # Salida limpia versionada si la licencia lo permite
+├── docs/
+│   └── entregas/
+│       ├── 00_ideas.md             # Actividad 0
+│       └── 01_python.md            # Entrega de la Actividad 1
+└── LICENSE
 ```
-
-> Es una propuesta inicial; se ajusta a medida que crezca el proyecto.
 
 ## Puesta en marcha
 
-_Por completar cuando haya código._
-
 ```bash
 # 1. Clonar el repositorio
-git clone <https://github.com/joaquinrodfer/TFM-Evolve.git>
-cd <TFM-Evolve>
+git clone https://github.com/joaquinrodfer/TFM-Evolve.git
+cd TFM-Evolve
 
 # 2. Crear el entorno e instalar dependencias
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+
+# 3. Obtener la muestra (instrucciones en data/README.md) y ejecutar el pipeline
+python -m src.pipeline
+
+# 4. Explorar los resultados
+jupyter notebook notebooks/01_eda_lst_sevilla.ipynb
 ```
+
+Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. Los comandos 2–4 estarán operativos cuando se cierren los hitos 0–2 de [`specs_TODO.md`](./specs_TODO.md).
 
 ## Roadmap
 
 - [ ] Recibir feedback sobre las 3 ideas
-- [ ] Elegir la idea y cerrar el alcance del MVP
-- [ ] Verificar las fuentes de datos marcadas como "por verificar"
-- [ ] Preparar el entorno y la estructura del repositorio
+- [x] Elegir la idea candidata para la Actividad 1 (UHI en Sevilla, LST Landsat)
+- [ ] Cerrar el alcance del MVP (la selección actual es provisional)
+- [ ] Preparar la estructura y el entorno del repositorio
+- [ ] Verificar y ampliar las fuentes de datos (`QA_PIXEL`, `MTL`)
 - [ ] Primer análisis exploratorio de datos
+- [ ] Pipeline de limpieza reproducible y capa silver
 - [ ] Primer prototipo del MVP
 - [ ] Definir el objetivo numérico del criterio de éxito
 
@@ -67,4 +123,4 @@ pip install -r requirements.txt
 
 Este proyecto se distribuye bajo licencia MIT.
 
-> Los datos de terceros (AEMET, Copernicus, portales municipales, etc.) tienen sus propias condiciones de reutilización.
+> Los datos de terceros (USGS/Landsat, AEMET, Copernicus, portales municipales, etc.) tienen sus propias condiciones de reutilización. Solo se suben muestras cuando su licencia y contenido lo permiten; en caso contrario se proporcionan instrucciones de acceso y generación.
