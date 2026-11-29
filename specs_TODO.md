@@ -21,21 +21,22 @@
 | El GeoTIFF es raw y no se entrega | 5,9 GB no caben en GitHub; la guía prohíbe subir raw | Raw en local, gitignored; se suben instrucciones + silver pequeño |
 | Tabla de 1 fila = 1 píxel para EDA y limpieza | En DS la unidad evaluable es tabular; permite histogramas, QA y validación; reutilizable en SQL | `src/` produce la tabla; el GeoTIFF es solo vista derivada |
 | 3 escenas (julio 2023/2024/2025), `LC08`, path/row `201034` | Comparables entre veranos; ~235.000 filas; ejecutable en minutos | Las otras 53 escenas quedan fuera de la muestra evaluable, documentadas |
-| Descargar `QA_PIXEL` + `MTL.txt` para esas 3 escenas | Máscara real de nubes/sombras/saturación y escala oficial | Se añaden 6 ficheros; `ST_QA` queda como control secundario |
+| Descargar `QA_PIXEL` para esas 3 escenas (`MTL.txt` ya está en local) | Máscara real de nubes/sombras/saturación y escala oficial | Faltan 3 ficheros `QA_PIXEL`; `ST_QA` queda como control secundario |
 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
 | Recorte ~8×8 km en torno a Sevilla, UTM 30N | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/README.md` |
-| `data/README.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Se crea en el Hito 1 y se completa en el Hito 5; enlazado desde el README raíz y desde `01_python.md` |
+| `data/README.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
+| ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~400 MB) frente a los 5,9 GB iniciales; Rafa descarga externamente los 3 `QA_PIXEL` que faltan (`MTL` ya está en local) | Enlace placeholder en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
 
 ## Checklist literal del apartado 6 de la guía
 
 - [x] Continuar en el **mismo repositorio** de la actividad 0 (`TFM-Evolve`).
 - [x] Carpetas creadas: `docs/entregas/`, `src/`, `notebooks/`, `data/raw/`, `data/silver/`.
-- [ ] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/README.md`, `requirements.txt` y `specs_TODO.md`.
+- [x] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/README.md`, `requirements.txt` y `specs_TODO.md` (los ficheros aún pendientes figuran como "pendiente" en la tabla).
 - [ ] `docs/entregas/01_python.md` contiene: idea candidata, datos necesarios, fichas de fuentes, EDA, diagnóstico, decisiones de limpieza, resultados y conclusiones, con enlaces al código y a las evidencias **[V]**.
 - [ ] `src/` tiene el pipeline ejecutable con nombres claros y `notebooks/` solo la exploración; **no se duplica el mismo proceso en ambas** (el notebook importa `src/`) **[V] + [J]**.
-- [ ] `data/README.md` incluye: instrucciones para obtener la muestra, descripción de las variables principales y dónde está la salida limpia o cómo generarla; `data/raw/` y `data/silver/` separan original y resultado **[R] + [J]**.
+- [x] `data/README.md` incluye: instrucciones para obtener la muestra, descripción de las variables principales y dónde está la salida limpia o cómo generarla; `data/raw/` y `data/silver/` separan original y resultado **[R] + [J]**.
 - [ ] `requirements.txt` declara las librerías y el README explica los pasos para ejecutar el pipeline **sin rutas locales** (`C:\Users\...` prohibidas) **[J]**.
-- [ ] `.gitignore` actualizado con comentarios que expliquen **por qué** se ignora cada elemento al subir a GitHub **[J]**.
+- [x] `.gitignore` actualizado con comentarios que expliquen **por qué** se ignora cada elemento al subir a GitHub **[J]**.
 - [ ] Subir muestras de datos solo si la licencia y el contenido lo permiten; si los datos quedan fuera, dar instrucciones de acceso y generación **[R]**.
 - [ ] Si una restricción impide reproducir, acordar vía de revisión con el profesorado antes de entregar **[R]**.
 - [ ] En Classroom entregar **únicamente el enlace al repositorio completo** **[J]**.
@@ -45,22 +46,23 @@
 ## Hito 0 — Estructura y entorno **[J]**
 
 - [x] Crear `src/`, `notebooks/`, `data/raw/`, `data/silver/` (hecho; `docs/entregas/` ya existía del repo de la actividad 0).
-- [ ] Añadir a `.gitignore`: `data/raw/`, `*.TIF`, `*.tif`, `.env.example` permitido pero `.env` ignorado (ya está), `.ipynb_checkpoints/` (ya está).
+- [x] Actualizar `.gitignore` con comentarios: `data/raw/*` (con `.gitkeep`), URLs firmadas, `.env`, temporales y archivos de sistema. **No** se ignoran los `.tif` de `data/silver/` porque son evidencia entregable.
 - [ ] Crear `requirements.txt`: `rasterio`, `numpy`, `pandas`, `matplotlib`, `pyarrow` (opcional).
 - [ ] Verificar que `pip install -r requirements.txt` funciona en Python 3.14; si falta wheel, documentar entorno 3.11/3.12.
-- [ ] Crear `README.md` raíz con la plantilla de registro de decisiones (tabla fecha / decisión / por qué / consecuencia).
+- [x] Crear `README.md` raíz con la plantilla de registro de decisiones (tabla fecha / decisión / por qué / consecuencia).
 
 **Aceptación:** `git status` no muestra ningún `.TIF` trackeado; importar `rasterio`, `pandas` y `matplotlib` sin error.
 
 ## Hito 1 — Adquisición y trazabilidad de la muestra **[R]**
 
-- [ ] Descargar `*_QA_PIXEL.TIF` y `*_MTL.txt` de las 3 escenas (12 ficheros por escena en total: 6 nuevos).
-- [ ] Regenerar URLs firmadas con los endpoints ya documentados o usar EarthExplorer; actualizar `landsat_sevilla_urls.tsv`.
+- [ ] **[R]** Descargar de forma externa los 3 `*_QA_PIXEL.TIF` que faltan (`ST_B10`, `ST_QA` y `MTL` ya están en local para las 3 escenas).
+- [ ] **[R]** Preparar `lst_sevilla_3escenas.zip` con los 12 ficheros y subirlo a Drive universitario; sustituir `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>` en `data/README.md` por el enlace real.
+- [ ] **[R]** Completar `data/raw/raw_manifest.csv` con `bytes` y `sha256` reales de los 12 ficheros (la plantilla ya está creada y se versiona pese a estar dentro de `data/raw/`).
 - [ ] Verificar que los 3 `MTL` contienen `UTM_SCALE_FACTOR` / `UTM_ADD_OFFSET` y fecha de adquisición.
-- [ ] Escribir en `README.md` raíz la explicación de la muestra: origen, 3 veranos, criterio de selección, qué se sube y qué no.
-- [ ] Crear `data/README.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga y justificación de la fuente Landsat LST en los 5 apartados (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia y cobertura, granularidad y variables).
+- [x] Escribir en `README.md` raíz la explicación de la muestra: origen, 3 veranos, criterio de selección, qué se sube y qué no.
+- [x] Crear `data/README.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga, ZIP por Drive y justificación de la fuente Landsat LST en los 5 apartados.
 
-**Aceptación:** los 12 ficheros existen en local; `data/README.md` justifica la fuente en los 5 apartados y explica cómo repetir la muestra sin rutas absolutas.
+**Aceptación:** los 12 ficheros existen en local; el ZIP y su enlace están disponibles para los tres compañeros; el manifest tiene los 12 hashes; `data/README.md` justifica la fuente y no usa rutas absolutas.
 
 ## Hito 2 — Pipeline en `src/` **[V]**
 
@@ -102,7 +104,7 @@
 
 - [ ] **[R]** `README.md` raíz: registro de decisiones completo + explicación de la muestra + enlaces a código, notebook y entrega.
 - [ ] **[V]** `docs/entregas/01_python.md`: alcance, continuidad con actividad 0, datos necesarios, fichas (enlace), EDA, diagnóstico, decisiones, resultados, limitaciones (LST ≠ aire, 16 días, nubosidad, solo diurna, 100 m efectivos).
-- [ ] **[J]** `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas.
+- [x] **[J]** `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas. Pendiente solo de sustituir el placeholder del enlace al ZIP.
 - [ ] Corregir cualquier resto de "Alicante 2026 / 4 escenas" en la documentación del repo.
 
 **Aceptación:** el README principal enlaza a `01_python.md` y a `data/README.md`; este último cubre los 5 apartados de justificación de fuentes; no queda texto de Alicante.

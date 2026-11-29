@@ -36,7 +36,7 @@ Todos los elementos se enlazan desde este README, según pide la guía:
 | Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | pendiente |
 | Pipeline ejecutable | [`src/`](./src/) | en construcción |
 | Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | pendiente |
-| Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | pendiente |
+| Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | creado (enlace al ZIP pendiente) |
 | Dependencias | [`requirements.txt`](./requirements.txt) | pendiente |
 | Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
 
@@ -65,6 +65,7 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 | 2026-11-29 | `data/README.md` obligatorio para justificar fuentes | La guía pide origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Se enlaza desde este README y desde `01_python.md` |
 | 2026-11-29 | `src/` para código, `notebooks/` para exploración | Convención del equipo; la guía prohíbe duplicar el proceso | El notebook importa `src/` |
 | 2026-11-29 | `.gitignore` con comentarios de por qué se ignora cada elemento | Evita subir raw, credenciales y temporales sin dejar dudas | Ver `.gitignore` |
+| 2026-11-29 | ZIP de 12 ficheros compartido por Drive | 3 escenas × 4 capas (~400 MB) frente a 5,9 GB; Rafa descarga externamente los 3 `QA_PIXEL` que faltan (`MTL` ya está en local) | Enlace placeholder en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 |
 
 ## Estructura del repositorio
 

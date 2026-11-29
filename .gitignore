@@ -223,6 +223,8 @@ __marimo__/
 # Se ignoran para no subir binaries pesados a GitHub; ver data/README.md para obtenerlos.
 data/raw/*
 !data/raw/.gitkeep
+# El manifiesto del raw seleccionado SÍ se versiona para verificar hashes entre compañeros.
+!data/raw/raw_manifest.csv
 
 # URLs firmadas de EarthExplorer/USGS: caducan y pueden contener tokens de acceso.
 # Se regeneran siguiendo data/README.md en lugar de versionarse.
