@@ -249,4 +249,3 @@ Desktop.ini
 
 # Manifest de datos crudos y documentación Markdown local.
 data/raw/raw_manifest.csv
-*.md
