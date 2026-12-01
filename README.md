@@ -25,7 +25,7 @@ Ideas candidatas:
 
 Detectar y caracterizar patrones de temperatura superficial (islas de calor) en Sevilla para identificar zonas calientes y priorizar actuaciones de mitigación (vegetación, sombra, materiales). El usuario principal es el técnico municipal de urbanismo y medio ambiente.
 
-**Alcance de esta entrega:** LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) de tres veranos (2023–2025) como muestra real para el análisis UHI. La selección es provisional pero viable; cualquier cambio de fuente o alcance se documenta aquí con su motivo.
+**Alcance de esta entrega:** LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) de tres veranos (2023–2025) como muestra real para el análisis UHI. La banda térmica tiene resolución nativa ~100 m (TIRS), remuestreada/interpolada a 30 m por USGS en C2 L2. La selección es provisional pero viable; cualquier cambio de fuente o alcance se documenta aquí con su motivo.
 
 ## Entrega 1 — Python (fuentes, EDA y limpieza)
 
@@ -48,8 +48,8 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 - Muestra evaluable: 3 escenas, una por verano (04/07/2023, 22/07/2024 y 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, a recortar a ~8×8 km en torno a Sevilla (UTM 29N, EPSG:32629).
 - La descarga completa inicial eran 56 escenas × 2 bandas (5,9 GB; pendiente de confirmar a qué path corresponde). **El raw no se sube a GitHub**: se conserva en local en `data/raw/landsat/<scene_id>/` y se documenta cómo obtenerlo en `data/README.md`.
 - La salida limpia se genera en `data/silver/` como CSV (principal), Parquet opcional y GeoTIFF limpio por escena. Original y resultado se mantienen separados.
-- Granularidad de la tabla: **una fila = un píxel de 30 m en una escena y fecha concretas**. Identificador: `(scene_id, fila, col)`.
-- LST es **temperatura superficial diurna**, no temperatura del aire; esta limitación se mantiene en todas las conclusiones.
+- Granularidad de la tabla: **una fila = un píxel de la rejilla entregada de 30 m en una escena y fecha concretas** (resolución térmica efectiva ~100 m, remuestreada a 30 m por USGS). Identificador: `(scene_id, fila, col)`.
+- LST es **temperatura superficial diurna**, no temperatura del aire, derivada de la medida térmica nativa ~100 m y representada en la rejilla de 30 m; esta limitación se mantiene en todas las conclusiones.
 
 ## Registro de decisiones
 

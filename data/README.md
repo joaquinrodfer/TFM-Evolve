@@ -30,13 +30,13 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 
 ### Frecuencia y cobertura
 - Revisita: 16 días por satélite; ~8 días combinando Landsat 8 y 9.
-- Resolución: 30 m entregada; térmica nativa ~100 m. Cobertura global.
+- Resolución: 30 m entregada por remuestreo/interpolación de USGS en C2 L2; térmica nativa ~100 m (TIRS). Cobertura global.
 - Muestra obtenida: 4 de julio de 2023, 22 de julio de 2024 y 9 de julio de 2025 (no cubre veranos completos). AOI Sevilla, WRS-2 path 202, row 034.
 - El path 201, row 034 se descartó: Sevilla cae en su zona sin datos (DN = 0).
 - Existe retraso entre adquisición y disponibilidad; la nubosidad reduce las escenas útiles.
 
 ### Granularidad y variables
-- Un registro = un píxel de 30 m en una escena y fecha concretas; identificador `(scene_id, fila, col)`.
+- Un registro = un píxel de la rejilla entregada de 30 m en una escena y fecha concretas (resolución térmica efectiva ~100 m, remuestreada a 30 m por USGS); identificador `(scene_id, fila, col)`.
 - CRS: EPSG:32629 (UTM 29N), leído de los ráster.
 - GeoTIFF de 1 banda: `ST_B10` y `QA_PIXEL` en `uint16`; `ST_QA` en `int16`, con sin dato = -9999. En `ST_B10`, sin dato = 0.
 
@@ -88,7 +88,7 @@ Si el hash no coincide con el manifest, volver a descargar ese fichero.
 
 | Fichero | Variable | Conversión |
 |---|---|---|
-| `ST_B10.TIF` | LST en DN (`uint16`) | `K = DN * SCALE_FACTOR + ADD_OFFSET` (C2 L2: 0.00341802, 149.0); `°C = K - 273.15` |
+| `ST_B10.TIF` | LST en DN (`uint16`), rejilla entregada 30 m (térmica nativa ~100 m, remuestreada por USGS C2 L2) | `K = DN * SCALE_FACTOR + ADD_OFFSET` (C2 L2: 0.00341802, 149.0); `°C = K - 273.15` |
 | `ST_QA.TIF` | Incertidumbre de LST | `K = DN * 0.01` |
 | `QA_PIXEL.TIF` | Máscara de bits | bit 0 relleno, 1 nube dilatada, 2 cirro, 3 nube, 4 sombra, 5 nieve, 6 despejado, 7 agua |
 | `MTL.txt` | Metadatos | escala/offset oficiales, fecha y hora de adquisición |
@@ -112,4 +112,4 @@ Genera en `data/silver/`: `lst_sevilla_muestra.csv` (principal), `lst_sevilla_mu
 
 ## 9. Limitaciones
 
-LST superficial ≠ temperatura del aire; solo observaciones diurnas (11:02 UTC, 13:02 hora oficial peninsular en las tres escenas); revisita limitada y nubosidad; resolución térmica efectiva ~100 m; solo tres días sueltos de julio y una ciudad.
+LST superficial ≠ temperatura del aire; solo observaciones diurnas (11:02 UTC, 13:02 hora oficial peninsular en las tres escenas); revisita limitada y nubosidad; resolución térmica efectiva ~100 m, entregada/remuestreada a 30 m por USGS en C2 L2; solo tres días sueltos de julio y una ciudad.
