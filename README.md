@@ -36,7 +36,7 @@ Todos los elementos se enlazan desde este README, según pide la guía:
 | Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | pendiente |
 | Pipeline ejecutable | [`src/`](./src/) | en construcción |
 | Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | pendiente |
-| Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | creado (enlace al ZIP pendiente) |
+| Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | creado, [enlace](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link) |
 | Dependencias | [`requirements.txt`](./requirements.txt) | pendiente |
 | Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
 
@@ -45,8 +45,8 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 ## Muestra de datos y política de versionado
 
 - Fuente: Landsat 8/9 C2 L2, bandas `ST_B10` y `ST_QA` (más `QA_PIXEL` y `MTL.txt` para las escenas seleccionadas), descargadas desde EarthExplorer (USGS).
-- Muestra evaluable: 3 escenas, una por verano (julio de 2023, 2024 y 2025), sensor `LC08`, WRS-2 path/row `201034`, recortadas a ~8×8 km en torno a Sevilla (UTM 30N, EPSG:32630).
-- La descarga completa son 56 escenas × 2 bandas (5,9 GB). **El raw no se sube a GitHub**: se conserva en local en `data/raw/` y se documenta cómo obtenerlo en `data/README.md`.
+- Muestra evaluable: 3 escenas, una por verano (04/07/2023, 22/07/2024 y 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, a recortar a ~8×8 km en torno a Sevilla (UTM 29N, EPSG:32629).
+- La descarga completa inicial eran 56 escenas × 2 bandas (5,9 GB; pendiente de confirmar a qué path corresponde). **El raw no se sube a GitHub**: se conserva en local en `data/raw/landsat/<scene_id>/` y se documenta cómo obtenerlo en `data/README.md`.
 - La salida limpia se genera en `data/silver/` como CSV (principal), Parquet opcional y GeoTIFF limpio por escena. Original y resultado se mantienen separados.
 - Granularidad de la tabla: **una fila = un píxel de 30 m en una escena y fecha concretas**. Identificador: `(scene_id, fila, col)`.
 - LST es **temperatura superficial diurna**, no temperatura del aire; esta limitación se mantiene en todas las conclusiones.
@@ -66,6 +66,8 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 | 2026-11-29 | `src/` para código, `notebooks/` para exploración | Convención del equipo; la guía prohíbe duplicar el proceso | El notebook importa `src/` |
 | 2026-11-29 | `.gitignore` con comentarios de por qué se ignora cada elemento | Evita subir raw, credenciales y temporales sin dejar dudas | Ver `.gitignore` |
 | 2026-11-29 | ZIP de 12 ficheros compartido por Drive | 3 escenas × 4 capas (~400 MB) frente a 5,9 GB; Rafa descarga externamente los 3 `QA_PIXEL` que faltan (`MTL` ya está en local) | Enlace placeholder en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 |
+| 2026-12-01 | Descartar path/row `201034` y usar `202034` (04/07/2023, 22/07/2024, 09/07/2025); sustituye lo decidido el 29/11 | En las escenas `201034` Sevilla cae en la zona sin datos (DN = 0) | Nueva muestra y manifest; CRS EPSG:32629; ~214.000 píxeles con un recorte de 8×8 km |
+| 2026-12-01 | Raw en `data/raw/landsat/<scene_id>/` | Separar fuentes y escenas sin tocar los originales | Rutas actualizadas en `data/README.md` |
 
 ## Estructura del repositorio
 

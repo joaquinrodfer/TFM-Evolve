@@ -2,7 +2,7 @@
 
 **Proyecto:** Islas de calor urbanas (UHI) — Sevilla  
 **Repo:** `TFM-Evolve` (rama `main`)  
-**Fecha límite:** 6 de diciembre  
+**Fecha límite:** 13 de diciembre  
 **Entrega en Classroom:** solo el enlace al repo completo
 
 ## Convenios del equipo
@@ -20,12 +20,12 @@
 |---|---|---|
 | El GeoTIFF es raw y no se entrega | 5,9 GB no caben en GitHub; la guía prohíbe subir raw | Raw en local, gitignored; se suben instrucciones + silver pequeño |
 | Tabla de 1 fila = 1 píxel para EDA y limpieza | En DS la unidad evaluable es tabular; permite histogramas, QA y validación; reutilizable en SQL | `src/` produce la tabla; el GeoTIFF es solo vista derivada |
-| 3 escenas (julio 2023/2024/2025), `LC08`, path/row `201034` | Comparables entre veranos; ~235.000 filas; ejecutable en minutos | Las otras 53 escenas quedan fuera de la muestra evaluable, documentadas |
-| Descargar `QA_PIXEL` para esas 3 escenas (`MTL.txt` ya está en local) | Máscara real de nubes/sombras/saturación y escala oficial | Faltan 3 ficheros `QA_PIXEL`; `ST_QA` queda como control secundario |
+| 3 escenas (04/07/2023, 22/07/2024, 09/07/2025), `LC08`, path/row `202034` | `201034` no cubre Sevilla (DN = 0); un día de julio por verano | ~214.000 filas con 8×8 km; ejecutable en minutos |
+| Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL.txt` para las 3 escenas | Máscara real de nubes y sombras, y escala oficial | 12 ficheros en local; `ST_QA` queda como control secundario |
 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
-| Recorte ~8×8 km en torno a Sevilla, UTM 30N | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/README.md` |
+| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/README.md` |
 | `data/README.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
-| ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~400 MB) frente a los 5,9 GB iniciales; Rafa descarga externamente los 3 `QA_PIXEL` que faltan (`MTL` ya está en local) | Enlace placeholder en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
+| ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
 
 ## Checklist literal del apartado 6 de la guía
 
@@ -53,14 +53,14 @@
 
 **Aceptación:** `git status` no muestra ningún `.TIF` trackeado; importar `rasterio`, `pandas` y `matplotlib` sin error.
 
-## Hito 1 — Adquisición y trazabilidad de la muestra **[R]**
+## Hito 1 — Adquisición y trazabilidad de la muestra **[J] + [R]**
 
-- [ ] **[R]** Descargar de forma externa los 3 `*_QA_PIXEL.TIF` que faltan (`ST_B10`, `ST_QA` y `MTL` ya están en local para las 3 escenas).
-- [ ] **[R]** Preparar `lst_sevilla_3escenas.zip` con los 12 ficheros y subirlo a Drive universitario; sustituir `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>` en `data/README.md` por el enlace real.
-- [ ] **[R]** Completar `data/raw/raw_manifest.csv` con `bytes` y `sha256` reales de los 12 ficheros (la plantilla ya está creada y se versiona pese a estar dentro de `data/raw/`).
-- [ ] Verificar que los 3 `MTL` contienen `UTM_SCALE_FACTOR` / `UTM_ADD_OFFSET` y fecha de adquisición.
-- [x] Escribir en `README.md` raíz la explicación de la muestra: origen, 3 veranos, criterio de selección, qué se sube y qué no.
-- [x] Crear `data/README.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga, ZIP por Drive y justificación de la fuente Landsat LST en los 5 apartados.
+- [x] **[J]** Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL` de las 3 escenas `202034` (01/12/2026).
+- [x] **[J]** Preparar `lst_sevilla_3escenas.zip` con los 12 ficheros nuevos y subirlo a Drive del grupo; sustituir `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>` en `data/README.md` por el enlace real.
+- [x] **[J]** Completar `data/raw/raw_manifest.csv` con `bytes` y `sha256` reales de los 12 ficheros.
+- [x] **[J]** Verificar que los 3 `MTL` contienen `TEMPERATURE_MULT_BAND_ST_B10` / `TEMPERATURE_ADD_BAND_ST_B10` y fecha de adquisición.
+- [x] **[R]** Escribir en `README.md` raíz la explicación de la muestra: origen, 3 veranos, criterio de selección, qué se sube y qué no.
+- [x] **[R]** Crear `data/README.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga, ZIP por Drive y justificación de la fuente Landsat LST en los 5 apartados.
 
 **Aceptación:** los 12 ficheros existen en local; el ZIP y su enlace están disponibles para los tres compañeros; el manifest tiene los 12 hashes; `data/README.md` justifica la fuente y no usa rutas absolutas.
 
@@ -83,8 +83,8 @@
 
 - [ ] DN = 0 → descartar (fill).
 - [ ] Bits 0, 1, 2, 3, 4 de `QA_PIXEL` → descartar; bit 7 (agua) → marcar y excluir del UHI.
-- [ ] `qa_k > 2 K` → descartar o marcar, con justificación del umbral tras ver el histograma.
-- [ ] `lst_c` fuera de 0–70 °C → descartar; `> 60 °C` → **marcar, no borrar** (posible asfalto válido).
+- [ ] `qa_k`: umbral y tratamiento **por decidir tras el EDA** (en 2025 todos los píxeles de la zona revisada superan 2 K).
+- [ ] `lst_c`: rango válido y tratamiento de valores altos **por decidir tras el EDA** (hay valores de más de 60 °C; marcar antes que borrar).
 - [ ] Comprobar duplicados `(scene_id, fila, col)` y fechas en junio–agosto.
 - [ ] Tabla before/after por escena: filas iniciales, nodata, nubes, ST_QA alto, fuera de rango, duplicados, filas finales, % conservado.
 
@@ -104,7 +104,7 @@
 
 - [ ] **[R]** `README.md` raíz: registro de decisiones completo + explicación de la muestra + enlaces a código, notebook y entrega.
 - [ ] **[V]** `docs/entregas/01_python.md`: alcance, continuidad con actividad 0, datos necesarios, fichas (enlace), EDA, diagnóstico, decisiones, resultados, limitaciones (LST ≠ aire, 16 días, nubosidad, solo diurna, 100 m efectivos).
-- [x] **[J]** `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas. Pendiente solo de sustituir el placeholder del enlace al ZIP.
+- [x] **[J]** `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas.
 - [ ] Corregir cualquier resto de "Alicante 2026 / 4 escenas" en la documentación del repo.
 
 **Aceptación:** el README principal enlaza a `01_python.md` y a `data/README.md`; este último cubre los 5 apartados de justificación de fuentes; no queda texto de Alicante.
@@ -124,7 +124,7 @@
 | Hito | Vicente | Rafa | Joaquín |
 |---|---|---|---|
 | 0. Estructura/entorno | revisa | revisa | **responsable** |
-| 1. Adquisición | revisa | **responsable** | apoya |
+| 1. Adquisición | revisa | **responsable** | **responsable** |
 | 2. Pipeline `src/` | **responsable** | valida datos | revisa |
 | 3. Limpieza/validación | **responsable** | **responsable** | revisa |
 | 4. Notebook EDA | revisa | revisa | **responsable** |

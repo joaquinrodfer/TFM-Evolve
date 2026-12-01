@@ -2,7 +2,7 @@
 
 ## 1. Contenido de esta carpeta
 
-- `raw/`: ficheros originales de USGS. **No se versionan** (5,9 GB en la descarga completa).
+- `raw/`: ficheros originales de USGS, en `raw/landsat/<scene_id>/` que no se suben.
 - `silver/`: salida limpia (CSV/Parquet/GeoTIFF). Se versiona solo si la licencia y el contenido lo permiten.
 - `raw/raw_manifest.csv`: inventario del **raw seleccionado** (12 ficheros, sin transformar) con tamaño y SHA-256. **Sí se versiona**. No es silver: la salida limpia se genera después en `silver/`.
 - `README.md`: este archivo: ficha de la fuente, cómo obtener la muestra y cómo generar la salida.
@@ -14,12 +14,13 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 ### Origen y acceso
 - Proveedor: USGS/NASA, EarthExplorer (`https://earthexplorer.usgs.gov/`).
 - Dataset: `Landsat 8-9 OLI/TIRS C2 L2` (ID `5e83d14f2fc39685`).
-- Método: descarga manual documentada desde EarthExplorer; se obtuvieron las URLs firmadas de los ficheros concretos para evitar el *Product Bundle* completo (~959 MiB por escena).
-- Requisitos: cuenta gratuita de USGS. Las URLs firmadas caducan y **no se versionan**.
-- La descarga de los 6 ficheros de calidad (`QA_PIXEL` + `MTL`) la realiza Rafa de forma externa y se distribuye al equipo mediante el ZIP compartido que se indica abajo.
+- Método: descarga manual desde EarthExplorer, eligiendo ficheros sueltos con **Select Files** para evitar el *Product Bundle* completo. Fecha de acceso: 01/12/2026.
+- Formato: GeoTIFF (bandas) y texto (`MTL.txt`).
+- Requisitos: cuenta gratuita de USGS.
+- DOI del producto (según el `MTL`): `https://doi.org/10.5066/P9OGBGM6`.
 
 ### Condiciones de uso
-- Landsat Collection 2 es dato abierto de USGS/NASA (dominio público / *open data*). Verificar y enlazar aquí el texto oficial de condiciones antes de redistribuir.
+- **Pendiente de comprobar:** Landsat Collection 2 se considera dato abierto de USGS/NASA, pero falta verificar y enlazar el texto oficial de condiciones antes de redistribuir.
 - No asumir permisos solo por ser descargable. El raw completo no se publica; se comparten instrucciones y una muestra pequeña.
 
 ### Protección y privacidad
@@ -30,36 +31,44 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 ### Frecuencia y cobertura
 - Revisita: 16 días por satélite; ~8 días combinando Landsat 8 y 9.
 - Resolución: 30 m entregada; térmica nativa ~100 m. Cobertura global.
-- Periodo: junio–agosto de 2023, 2024 y 2025; AOI Sevilla (WRS-2 paths 201/202, row 034).
+- Muestra obtenida: 4 de julio de 2023, 22 de julio de 2024 y 9 de julio de 2025 (no cubre veranos completos). AOI Sevilla, WRS-2 path 202, row 034.
+- El path 201, row 034 se descartó: Sevilla cae en su zona sin datos (DN = 0).
 - Existe retraso entre adquisición y disponibilidad; la nubosidad reduce las escenas útiles.
 
 ### Granularidad y variables
 - Un registro = un píxel de 30 m en una escena y fecha concretas; identificador `(scene_id, fila, col)`.
-- CRS: EPSG:32630 (UTM 30N). GeoTIFF de 1 banda, `uint16`, compresión Deflate.
+- CRS: EPSG:32629 (UTM 29N), leído de los ráster.
+- GeoTIFF de 1 banda: `ST_B10` y `QA_PIXEL` en `uint16`; `ST_QA` en `int16`, con sin dato = -9999. En `ST_B10`, sin dato = 0.
 
 ## 3. Muestra evaluable: 3 escenas × 4 capas = 12 ficheros
 
 | Verano | Scene ID | Capas (4 por escena) |
 |---|---|---|
-| 2023 | `LC08_L2SP_201034_20230713_20230724_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
-| 2024 | `LC08_L2SP_201034_20240715_20240722_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
-| 2025 | `LC08_L2SP_201034_20250718_20250726_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
+| 2023 (04/07) | `LC08_L2SP_202034_20230704_20230717_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
+| 2024 (22/07) | `LC08_L2SP_202034_20240722_20240731_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
+| 2025 (09/07) | `LC08_L2SP_202034_20250709_20250715_02_T1` | `_ST_B10.TIF`, `_ST_QA.TIF`, `_QA_PIXEL.TIF`, `_MTL.txt` |
 
-Peso aproximado por escena: `ST_B10` ~87 MB, `ST_QA` ~25 MB, `QA_PIXEL` ~25 MB, `MTL` unos KB. Total ~400 MB, frente a los 5,9 GB de la descarga inicial.
+Peso por escena: `ST_B10` 85–87 MB, `ST_QA` 23–30 MB, `QA_PIXEL` 0,5–1,4 MB, `MTL` unos 15 KB. Total: unos 335 MB.
 
-Las 12 filas esperadas se listan en `raw/raw_manifest.csv`; las columnas `bytes` y `sha256` se rellenan cuando se dispone de los ficheros finales.
+Las tres son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre una caja aproximada de Sevilla (lon -6,04 a -5,85; lat 37,30 a 37,45; no es el límite municipal).
+
+Los 12 ficheros se listan en `raw/raw_manifest.csv`, con su tamaño (`bytes`) y SHA-256.
 
 ## 4. Cómo obtener los 12 ficheros
 
 ### Opción A — ZIP compartido (acordada por el equipo)
-1. Descargar `lst_sevilla_3escenas.zip` desde `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>`.
-2. Extraer los 12 ficheros directamente en `data/raw/` (o en la carpeta que indique `UHI_DATA_RAW`).
-3. Completar/verificar `bytes` y `sha256` en `raw/raw_manifest.csv` (sección 5).
+1. Descargar `lst_sevilla_3escenas.zip` desde [el siguiente enlace de Drive](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link).
+2. Extraer los ficheros de cada escena en `data/raw/landsat/`.
+3. Verificar `bytes` y `sha256` contra `raw/raw_manifest.csv` (sección 5).
 
 ### Opción B — descarga manual desde EarthExplorer
-Repetir la consulta: AOI polígono Sevilla, fechas 2023-06-01 a 2025-08-31, nubosidad 0–20 %, dataset `Landsat 8-9 OLI/TIRS C2 L2`, y descargar para cada `scene_id` las bandas `ST_B10`, `ST_QA`, `QA_PIXEL` y el fichero `MTL.txt`. Guardarlos con el nombre `<scene_id>_<banda>` en `data/raw/`.
+1. En EarthExplorer, elegir el dataset `Landsat 8-9 OLI/TIRS C2 L2`.
+2. En *Additional Criteria*, poner WRS Path `202` y WRS Row `34`.
+3. Buscar julio de 2023, 2024 y 2025 y localizar los tres `scene_id` de la sección 3.
+4. En las opciones de descarga: *Level-2 Surface Temperature Bands* → *Select Files* → marcar `ST_B10.TIF`, `ST_QA.TIF`, `QA_PIXEL.TIF` y `MTL.txt`.
+5. Guardar sin renombrar en `data/raw/landsat/<scene_id>/`.
 
-> Las URLs firmadas de la descarga original se documentaron en el fichero local `landsat_sevilla_urls.tsv` (fuera del repo). Caducan, así que se regeneran desde EarthExplorer cuando haga falta.
+> Para descargar hay que iniciar sesión en EarthExplorer.
 
 ## 5. Verificación de integridad
 
@@ -69,11 +78,11 @@ Repetir la consulta: AOI polígono Sevilla, fechas 2023-06-01 a 2025-08-31, nubo
 import hashlib
 from pathlib import Path
 
-p = Path("data/raw/NOMBRE_FICHERO.TIF")
+p = Path("data/raw/landsat/SCENE_ID/NOMBRE_FICHERO.TIF")
 print(hashlib.sha256(p.read_bytes()).hexdigest())
 ```
 
-Si el hash no coincide con el manifest, volver a descargar ese fichero. Así los tres compañeros pueden demostrar que trabajan con exactamente los mismos bytes.
+Si el hash no coincide con el manifest, volver a descargar ese fichero.
 
 ## 6. Variables y unidades
 
@@ -81,7 +90,7 @@ Si el hash no coincide con el manifest, volver a descargar ese fichero. Así los
 |---|---|---|
 | `ST_B10.TIF` | LST en DN (`uint16`) | `K = DN * SCALE_FACTOR + ADD_OFFSET` (C2 L2: 0.00341802, 149.0); `°C = K - 273.15` |
 | `ST_QA.TIF` | Incertidumbre de LST | `K = DN * 0.01` |
-| `QA_PIXEL.TIF` | Máscara de bits | bit 0 fill, 1 oclusión, 2 saturación, 3 nube, 4 sombra, 7 agua |
+| `QA_PIXEL.TIF` | Máscara de bits | bit 0 relleno, 1 nube dilatada, 2 cirro, 3 nube, 4 sombra, 5 nieve, 6 despejado, 7 agua |
 | `MTL.txt` | Metadatos | escala/offset oficiales, fecha y hora de adquisición |
 
 **LST es temperatura superficial diurna, no temperatura del aire.**
@@ -96,11 +105,11 @@ Genera en `data/silver/`: `lst_sevilla_muestra.csv` (principal), `lst_sevilla_mu
 
 ## 8. Qué NO se sube a GitHub y por qué
 
-- `data/raw/*`: decenas de GB en la descarga completa; se mantiene en local.
+- `data/raw/*`: cientos de MB en la descarga completa y se mantiene en local.
 - `*_urls.tsv`: URLs firmadas caducadas y posibles tokens.
 - `.env` y credenciales: secretos.
 - Temporales (`*.tmp`, `*.bak`).
 
 ## 9. Limitaciones
 
-LST superficial ≠ temperatura del aire; solo observaciones diurnas (~10:30–11:30 local); revisita limitada y nubosidad; resolución térmica efectiva ~100 m; solo 3 veranos y una ciudad.
+LST superficial ≠ temperatura del aire; solo observaciones diurnas (11:02 UTC, 13:02 hora oficial peninsular en las tres escenas); revisita limitada y nubosidad; resolución térmica efectiva ~100 m; solo tres días sueltos de julio y una ciudad.
