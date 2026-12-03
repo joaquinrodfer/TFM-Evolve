@@ -2,8 +2,8 @@
 
 ## 1. Contenido de esta carpeta
 
-- `raw/`: ficheros originales de USGS, en `raw/landsat/<scene_id>/` que no se suben.
-- `silver/`: salida limpia (CSV/Parquet/GeoTIFF). Se versiona solo si la licencia y el contenido lo permiten.
+- `raw/`: ficheros originales de USGS, en `raw/<scene_id>/` (sin subcarpeta `landsat/`) que no se suben.
+- `silver/`: salida limpia (CSV/Parquet/GeoTIFF). Se versiona solo si la licencia y el contenido lo permiten. **Vacía de momento**: el pipeline aún no se ha cerrado.
 - `raw/raw_manifest.csv`: inventario del **raw seleccionado** (12 ficheros, sin transformar) con tamaño y SHA-256. **Sí se versiona**. No es silver: la salida limpia se genera después en `silver/`.
 - `README.md`: este archivo: ficha de la fuente, cómo obtener la muestra y cómo generar la salida.
 
@@ -50,15 +50,17 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 
 Peso por escena: `ST_B10` 85–87 MB, `ST_QA` 23–30 MB, `QA_PIXEL` 0,5–1,4 MB, `MTL` unos 15 KB. Total: unos 335 MB.
 
-Las tres son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre una caja aproximada de Sevilla (lon -6,04 a -5,85; lat 37,30 a 37,45; no es el límite municipal).
+Las tres son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre una caja aproximada de Sevilla (lon -6,03 a -5,94; lat 37,35 a 37,42; no es el límite municipal).
 
 Los 12 ficheros se listan en `raw/raw_manifest.csv`, con su tamaño (`bytes`) y SHA-256.
+
+Con el AOI del notebook (misma caja lon/lat reproyectada a UTM 29N) cada escena produce **73.158 píxeles**, es decir **≈219.474 filas** en la tabla combinada. Estadísticos ya observados en el Paso 1 (sin limpiar, `lst_c` en °C): mediana 45,8 / 45,0 / 49,7 y máximo 56,8 / 59,4 / 68,1 para 2023 / 2024 / 2025; `qa_k_max` 2,30 / 2,37 / 3,11 K. Los descartes de nodata, nubes, sombra, agua y rango **aún no se aplican**; se harán en la limpieza con una columna `motivo_descarte`.
 
 ## 4. Cómo obtener los 12 ficheros
 
 ### Opción A — ZIP compartido (acordada por el equipo)
 1. Descargar `lst_sevilla_3escenas.zip` desde [el siguiente enlace de Drive](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link).
-2. Extraer los ficheros de cada escena en `data/raw/landsat/`.
+2. Extraer una carpeta por escena en `data/raw/<scene_id>/`.
 3. Verificar `bytes` y `sha256` contra `raw/raw_manifest.csv` (sección 5).
 
 ### Opción B — descarga manual desde EarthExplorer
@@ -66,7 +68,7 @@ Los 12 ficheros se listan en `raw/raw_manifest.csv`, con su tamaño (`bytes`) y 
 2. En *Additional Criteria*, poner WRS Path `202` y WRS Row `34`.
 3. Buscar julio de 2023, 2024 y 2025 y localizar los tres `scene_id` de la sección 3.
 4. En las opciones de descarga: *Level-2 Surface Temperature Bands* → *Select Files* → marcar `ST_B10.TIF`, `ST_QA.TIF`, `QA_PIXEL.TIF` y `MTL.txt`.
-5. Guardar sin renombrar en `data/raw/landsat/<scene_id>/`.
+5. Guardar sin renombrar en `data/raw/<scene_id>/`.
 
 > Para descargar hay que iniciar sesión en EarthExplorer.
 
@@ -78,7 +80,7 @@ Los 12 ficheros se listan en `raw/raw_manifest.csv`, con su tamaño (`bytes`) y 
 import hashlib
 from pathlib import Path
 
-p = Path("data/raw/landsat/SCENE_ID/NOMBRE_FICHERO.TIF")
+p = Path("data/raw/SCENE_ID/NOMBRE_FICHERO.TIF")
 print(hashlib.sha256(p.read_bytes()).hexdigest())
 ```
 
@@ -97,11 +99,13 @@ Si el hash no coincide con el manifest, volver a descargar ese fichero.
 
 ## 7. Dónde está la salida y cómo generarla
 
-```bash
-python -m src.pipeline
-```
+**Objetivo (pendiente):** `python -m src.pipeline` generará en `data/silver/` el CSV principal `lst_sevilla_muestra.csv`, el Parquet opcional `lst_sevilla_muestra.parquet` y un `lst_<fecha>_clean.tif` por escena, con `nodata = -9999` y el mismo `crs`/`transform`. Hoy `src/` es solo un placeholder, así que `data/silver/` sigue vacía.
 
-Genera en `data/silver/`: `lst_sevilla_muestra.csv` (principal), `lst_sevilla_muestra.parquet` (opcional) y `lst_<fecha>_clean.tif` por escena. La tabla tiene una fila por píxel; el GeoTIFF es la vista espacial derivada con `nodata = -9999`.
+**Estado actual (Paso 1, sin limpieza):** el notebook [`../notebooks/tiff_a_dataframe.ipynb`](../notebooks/tiff_a_dataframe.ipynb) carga las 3 escenas y construye la tabla "ANTES" en memoria (no guarda nada). Se ejecuta desde la carpeta `notebooks/` y produce ≈219.474 filas con columnas:
+
+`scene_id, fecha, sensor, fila, col, x, y, lst_dn, qa_dn, qa_pixel, lst_k, lst_c, qa_k`
+
+`fila`/`col` son la clave para reconstruir el GeoTIFF posterior usando el `transform`/`crs` que el notebook guarda por escena. La escala/offset se leen del `MTL.txt`. Esta lógica deberá moverse a `src/pipeline.py`; el notebook de EDA importará esas funciones y no duplicará el proceso.
 
 ## 8. Qué NO se sube a GitHub y por qué
 

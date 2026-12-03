@@ -1,7 +1,8 @@
-# Dependencias para ejecutar notebooks/tiff_a_dataframe.ipynb
+# Dependencias para ejecutar los notebooks
 numpy==2.5.5
 pandas==3.1.2
 rasterio==1.5.2
+matplotlib==3.11.2
 
 # Entorno notebook
 ipykernel==7.4.0

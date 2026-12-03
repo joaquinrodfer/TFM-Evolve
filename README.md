@@ -34,10 +34,10 @@ Todos los elementos se enlazan desde este README, según pide la guía:
 | Elemento | Enlace | Estado |
 |---|---|---|
 | Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | pendiente |
-| Pipeline ejecutable | [`src/`](./src/) | en construcción |
-| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | pendiente |
+| Pipeline ejecutable | [`src/`](./src/) | solo estructura; `src/pipeline.py` pendiente |
+| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | paso 1 (TIFF→tabla) en [`tiff_a_dataframe.ipynb`](./notebooks/tiff_a_dataframe.ipynb) y EDA en [`01_eda_lst_sevilla.ipynb`](./notebooks/01_eda_lst_sevilla.ipynb), ambos ejecutados |
 | Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | creado, [enlace](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link) |
-| Dependencias | [`requirements.txt`](./requirements.txt) | pendiente |
+| Dependencias | [`requirements.txt`](./requirements.txt) | creado (verificado en Python 3.14.8) |
 | Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
 
 Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` solo la exploración; el notebook **importa** funciones de `src/` para no duplicar el mismo proceso.
@@ -45,11 +45,31 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 ## Muestra de datos y política de versionado
 
 - Fuente: Landsat 8/9 C2 L2, bandas `ST_B10` y `ST_QA` (más `QA_PIXEL` y `MTL.txt` para las escenas seleccionadas), descargadas desde EarthExplorer (USGS).
-- Muestra evaluable: 3 escenas, una por verano (04/07/2023, 22/07/2024 y 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, a recortar a ~8×8 km en torno a Sevilla (UTM 29N, EPSG:32629).
-- La descarga completa inicial eran 56 escenas × 2 bandas (5,9 GB; pendiente de confirmar a qué path corresponde). **El raw no se sube a GitHub**: se conserva en local en `data/raw/landsat/<scene_id>/` y se documenta cómo obtenerlo en `data/README.md`.
+- Muestra evaluable: 3 escenas, una por verano (04/07/2023, 22/07/2024 y 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, recortada a ~8×8 km en torno a Sevilla (UTM 29N, EPSG:32629). Cada escena da **73.158 píxeles**; total **≈219.474 filas**.
+- La descarga completa inicial eran 56 escenas × 2 bandas (5,9 GB; pendiente de confirmar a qué path corresponde). **El raw no se sube a GitHub**: se conserva en local en `data/raw/<scene_id>/` y se documenta cómo obtenerlo en `data/README.md`.
 - La salida limpia se genera en `data/silver/` como CSV (principal), Parquet opcional y GeoTIFF limpio por escena. Original y resultado se mantienen separados.
 - Granularidad de la tabla: **una fila = un píxel de la rejilla entregada de 30 m en una escena y fecha concretas** (resolución térmica efectiva ~100 m, remuestreada a 30 m por USGS). Identificador: `(scene_id, fila, col)`.
 - LST es **temperatura superficial diurna**, no temperatura del aire, derivada de la medida térmica nativa ~100 m y representada en la rejilla de 30 m; esta limitación se mantiene en todas las conclusiones.
+
+### Unidades de las columnas de la tabla
+
+Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así que se documentan aquí; los valores se obtienen con las conversiones del `MTL.txt`.
+
+| Columna | Tipo | Unidad / significado | Nodata |
+|---|---|---|---|
+| `scene_id` | texto | Identificador de la escena Landsat | — |
+| `sensor` | texto | `SENSOR_ID` del MTL (p. ej. `OLI_TIRS`) | — |
+| `fecha` | fecha | `DATE_ACQUIRED` (YYYY-MM-DD) | — |
+| `fila`, `col` | entero | Posición del píxel dentro del recorte (adimensional) | — |
+| `x`, `y` | float | Metros, centro del píxel en UTM 29N (EPSG:32629) | — |
+| `lst_dn` | uint16 | DN crudo de `ST_B10` (adimensional) | 0 |
+| `qa_dn` | int16 | DN crudo de `ST_QA` (adimensional) | -9999 |
+| `qa_pixel` | entero | Máscara de bits de `QA_PIXEL` (adimensional) | — |
+| `lst_k` | float | Temperatura superficial en kelvin (K) = `lst_dn * scale + offset` | — |
+| `lst_c` | float | Temperatura superficial en grados Celsius (°C) = `lst_k - 273.15` | — |
+| `qa_k` | float | Incertidumbre de la LST en kelvin (K) = `qa_dn * 0.01` | — |
+
+Al cerrar la limpieza se añadirán `valido`, `motivo_descarte` y los flags de bits, que se documentarán en esta misma tabla.
 
 ## Registro de decisiones
 
@@ -61,13 +81,17 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 | 2026-11-29 | 3 escenas (julio 2023/2024/2025), `LC08`, path/row `201034` | Comparables entre veranos; ~235.000 filas; ejecutable en minutos | Otras 53 escenas fuera de la muestra evaluable, documentadas |
 | 2026-11-29 | Descargar `QA_PIXEL` + `MTL.txt` para esas 3 escenas | Máscara real de nubes/sombras/saturación y escala oficial | Se añaden 6 ficheros; `ST_QA` queda como control secundario |
 | 2026-11-29 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
-| 2026-11-29 | Recorte ~8×8 km en torno a Sevilla, UTM 30N | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado aquí y en `data/README.md` |
+| 2026-11-29 | Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado aquí y en `data/README.md` |
 | 2026-11-29 | `data/README.md` obligatorio para justificar fuentes | La guía pide origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Se enlaza desde este README y desde `01_python.md` |
 | 2026-11-29 | `src/` para código, `notebooks/` para exploración | Convención del equipo; la guía prohíbe duplicar el proceso | El notebook importa `src/` |
 | 2026-11-29 | `.gitignore` con comentarios de por qué se ignora cada elemento | Evita subir raw, credenciales y temporales sin dejar dudas | Ver `.gitignore` |
 | 2026-11-29 | ZIP de 12 ficheros compartido por Drive | 3 escenas × 4 capas (~400 MB) frente a 5,9 GB; Rafa descarga externamente los 3 `QA_PIXEL` que faltan (`MTL` ya está en local) | Enlace placeholder en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 |
-| 2026-12-01 | Descartar path/row `201034` y usar `202034` (04/07/2023, 22/07/2024, 09/07/2025); sustituye lo decidido el 29/11 | En las escenas `201034` Sevilla cae en la zona sin datos (DN = 0) | Nueva muestra y manifest; CRS EPSG:32629; ~214.000 píxeles con un recorte de 8×8 km |
-| 2026-12-01 | Raw en `data/raw/landsat/<scene_id>/` | Separar fuentes y escenas sin tocar los originales | Rutas actualizadas en `data/README.md` |
+| 2026-12-01 | Descartar path/row `201034` y usar `202034` (04/07/2023, 22/07/2024, 09/07/2025); sustituye lo decidido el 29/11 | En las escenas `201034` Sevilla cae en la zona sin datos (DN = 0) | Nueva muestra y manifest; CRS EPSG:32629; 73.158 píxeles por escena, ≈219.474 en total con un recorte de 8×8 km |
+| 2026-12-01 | Raw en `data/raw/<scene_id>/` (sin subcarpeta `landsat/`) | Separar fuentes y escenas sin tocar los originales | Rutas corregidas en `README.md` y `data/README.md` para que coincidan con el árbol real |
+| 2026-12-01 | Notebook `notebooks/tiff_a_dataframe.ipynb` = "Paso 1: TIFF→tabla (ANTES)" | Primer entregable concreto antes de refactorizar a `src/`; lee escala/offset del `MTL` y reproyecta el `BBOX` lon/lat a UTM 29N | 3 escenas → 219.474 filas; **la lógica de carga aún vive en el notebook** y debe moverse a `src/pipeline.py` (deuda del Hito 2) |
+| 2026-12-01 | `requirements.txt` con numpy/pandas/rasterio y entorno Jupyter | Reproducir el notebook sin instalaciones manuales | Verificado en Python 3.14.8; `pyarrow` (Parquet) y `matplotlib` (EDA) se añadirán al cerrar limpieza y gráficos |
+| 2026-12-03 | `src/config.py` y `src/pipeline.py` con la carga (`cargar_escena`, `construir_tabla`, `cargar_tabla`) | Sacar del notebook la lógica reutilizable y que el EDA importe `src/` sin duplicar | Reproduce 219.474 filas; la limpieza y el silver siguen pendientes |
+| 2026-12-03 | Notebook `notebooks/01_eda_lst_sevilla.ipynb` (importa `src/`) + `matplotlib` | Cumplir el Hito 4 y obtener evidencias para decidir las reglas del Hito 3 | 12 celdas de código, 4 gráficos, ejecutado con outputs; `matplotlib==3.11.2` en `requirements.txt` |
 
 ## Estructura del repositorio
 
@@ -75,17 +99,21 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 .
 ├── README.md                       # Este archivo: decisiones y enlaces
 ├── specs_TODO.md                   # Hitos, reparto y checklist
-├── requirements.txt                # Librerías
-├── src/                            # Pipeline ejecutable de limpieza
-├── notebooks/                      # EDA, correlaciones y gráficos
+├── requirements.txt                # Librerías (numpy, pandas, rasterio, matplotlib, Jupyter)
+├── src/                            # Módulos del pipeline (config + carga; limpieza pendiente)
+├── notebooks/
+│   ├── tiff_a_dataframe.ipynb      # Paso 1: TIFF → tabla (ANTES)
+│   └── 01_eda_lst_sevilla.ipynb    # Paso 2: EDA (importa src/)
 ├── data/
 │   ├── README.md                   # Muestra, variables y generación de silver
 │   ├── raw/                        # Original local, NO versionado
-│   └── silver/                     # Salida limpia versionada si la licencia lo permite
+│   │   ├── <scene_id>/             # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
+│   │   └── raw_manifest.csv        # Tamaño y SHA-256 de los 12 ficheros (sí se versiona)
+│   └── silver/                     # Salida limpia (vacía hasta cerrar el pipeline)
 ├── docs/
 │   └── entregas/
 │       ├── 00_ideas.md             # Actividad 0
-│       └── 01_python.md            # Entrega de la Actividad 1
+│       └── 01_python.md            # Entrega de la Actividad 1 (pendiente)
 └── LICENSE
 ```
 
@@ -102,22 +130,26 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Obtener la muestra (instrucciones en data/README.md) y ejecutar el pipeline
+#    (pendiente: src/pipeline.py aún no existe)
 python -m src.pipeline
 
-# 4. Explorar los resultados
+# 4. Mientras el pipeline no esté cerrado, cargar las 3 escenas en tabla (Paso 1)
+#    y explorarlas con el EDA del Paso 2 (se ejecutan desde la carpeta notebooks/)
+jupyter notebook notebooks/tiff_a_dataframe.ipynb
 jupyter notebook notebooks/01_eda_lst_sevilla.ipynb
 ```
 
-Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. Los comandos 2–4 estarán operativos cuando se cierren los hitos 0–2 de [`specs_TODO.md`](./specs_TODO.md).
+Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. El paso 1 (TIFF→tabla) ya está operativo; `python -m src.pipeline` y el notebook de EDA `01_eda_lst_sevilla.ipynb` estarán operativos cuando se cierren los hitos 2–4 de [`specs_TODO.md`](./specs_TODO.md).
 
 ## Roadmap
 
 - [ ] Recibir feedback sobre las 3 ideas
 - [x] Elegir la idea candidata para la Actividad 1 (UHI en Sevilla, LST Landsat)
 - [ ] Cerrar el alcance del MVP (la selección actual es provisional)
-- [ ] Preparar la estructura y el entorno del repositorio
-- [ ] Verificar y ampliar las fuentes de datos (`QA_PIXEL`, `MTL`)
-- [ ] Primer análisis exploratorio de datos
+- [x] Preparar la estructura y el entorno del repositorio
+- [x] Verificar y ampliar las fuentes de datos (`QA_PIXEL`, `MTL`)
+- [x] Cargar las 3 escenas y convertir TIFF→tabla (`notebooks/tiff_a_dataframe.ipynb`, 219.474 filas)
+- [x] Primer análisis exploratorio de datos (`notebooks/01_eda_lst_sevilla.ipynb`)
 - [ ] Pipeline de limpieza reproducible y capa silver
 - [ ] Primer prototipo del MVP
 - [ ] Definir el objetivo numérico del criterio de éxito
