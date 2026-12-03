@@ -11,6 +11,7 @@
 - `README.md` raíz = diario único de decisiones (qué, por qué, consecuencia) y explicación de la muestra. Hasta que se diga lo contrario, es la fuente de verdad.
 - `docs/entregas/01_python.md` = documento formal de la entrega (EDA, diagnóstico, limpieza, resultados).
 - `data/README.md` = **obligatorio**: justificación de las fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia y cobertura, granularidad y variables), además de la obtención de la muestra y la generación de silver. No es un fichero opcional ni se sustituye por el README raíz.
+- Ramas: cada feature nueva sale de `DEV` como `feat/<slug>` (minúsculas y guiones). La integración en `DEV` y el merge a `main` los ordena el responsable del repositorio y requieren **aprobación del grupo entero**; no se mergea sin instrucción explícita.
 - Cada hito se cierra con un commit y marcando sus casillas. No se marca nada "hecho" sin criterio de aceptación verificado.
 
 ## Registro de decisiones ya cerradas
