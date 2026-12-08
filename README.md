@@ -33,14 +33,14 @@ Todos los elementos se enlazan desde este README, según pide la guía:
 
 | Elemento | Enlace | Estado |
 |---|---|---|
-| Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | pendiente |
-| Pipeline ejecutable | [`src/`](./src/) | solo estructura; `src/pipeline.py` pendiente |
-| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | paso 1 (TIFF→tabla) en [`tiff_a_dataframe.ipynb`](./notebooks/tiff_a_dataframe.ipynb) y EDA en [`01_eda_lst_sevilla.ipynb`](./notebooks/01_eda_lst_sevilla.ipynb), ambos ejecutados |
+| Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | creado |
+| Pipeline ejecutable | [`src/`](./src/) | `python -m src.pipeline` (carga, diagnóstico, limpieza, validación, silver) |
+| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | [`tiff_a_dataframe.ipynb`](./notebooks/tiff_a_dataframe.ipynb) (TIFF→tabla, importa `src/`) y [`01_eda_lst_sevilla.ipynb`](./notebooks/01_eda_lst_sevilla.ipynb) (EDA ejecutado) |
 | Obtención de la muestra, variables y silver | [`data/README.md`](./data/README.md) | creado, [enlace](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link) |
 | Dependencias | [`requirements.txt`](./requirements.txt) | creado (verificado en Python 3.14.8) |
 | Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
 
-Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` solo la exploración; el notebook **importa** funciones de `src/` para no duplicar el mismo proceso.
+Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` solo la exploración; los notebooks **importan** funciones de `src/` para no duplicar el mismo proceso.
 
 ## Muestra de datos y política de versionado
 
@@ -68,8 +68,11 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 | `lst_k` | float | Temperatura superficial en kelvin (K) = `lst_dn * scale + offset` | — |
 | `lst_c` | float | Temperatura superficial en grados Celsius (°C) = `lst_k - 273.15` | — |
 | `qa_k` | float | Incertidumbre de la LST en kelvin (K) = `qa_dn * 0.01` | — |
-
-Al cerrar la limpieza se añadirán `valido`, `motivo_descarte` y los flags de bits, que se documentarán en esta misma tabla.
+| `qa_*` | bool | Flags por bit de `QA_PIXEL` (`fill`, `nube_dilatada`, `cirro`, `nube`, `sombra_nube`, `nieve`, `despejado`, `agua`) | — |
+| `valido` | bool | `True` si el píxel pasa las reglas de limpieza | — |
+| `motivo_descarte` | texto | Primera regla que descarta (`fill_dn0`, `qa_nodata`, bits QA, `agua`, `qa_k_alta`, `lst_fuera_rango`) o vacío | — |
+| `lst_c_alta` | bool | Marca `lst_c > 60 °C` (no descarta; revisión) | — |
+| `flag_qa_k_gt2` | bool | Marca `qa_k > 2 K` (incertidumbre alta, no descarta) | — |
 
 ## Registro de decisiones
 
@@ -92,6 +95,8 @@ Al cerrar la limpieza se añadirán `valido`, `motivo_descarte` y los flags de b
 | 2026-12-01 | `requirements.txt` con numpy/pandas/rasterio y entorno Jupyter | Reproducir el notebook sin instalaciones manuales | Verificado en Python 3.14.8; `pyarrow` (Parquet) y `matplotlib` (EDA) se añadirán al cerrar limpieza y gráficos |
 | 2026-12-03 | `src/config.py` y `src/pipeline.py` con la carga (`cargar_escena`, `construir_tabla`, `cargar_tabla`) | Sacar del notebook la lógica reutilizable y que el EDA importe `src/` sin duplicar | Reproduce 219.474 filas; la limpieza y el silver siguen pendientes |
 | 2026-12-03 | Notebook `notebooks/01_eda_lst_sevilla.ipynb` (importa `src/`) + `matplotlib` | Cumplir el Hito 4 y obtener evidencias para decidir las reglas del Hito 3 | 12 celdas de código, 4 gráficos, ejecutado con outputs; `matplotlib==3.11.2` en `requirements.txt` |
+| 2026-12-08 | Pipeline completo en `src/pipeline.py` (`diagnosticar`, `limpiar`, `validar`, `guardar_silver`, `main`) + GeoJSON AOI | Cerrar Hitos 2-3 con reglas trazables y salida reproducible | 219.474 filas → 212.798 válidas; descartes: agua (6.675) y 1 cirro; sin fill/nodata/nubes |
+| 2026-12-08 | Umbral `qa_k <= 3.5 K` y marcar `qa_k>2` / `lst_c>60` sin borrar | 2025 tiene `qa_k` 2.30–3.11 K en toda la escena; umbral 2 K eliminaría la escena más cálida | Se conserva 2025 con flags de incertidumbre/calor extremo para análisis sensible |
 
 ## Estructura del repositorio
 
@@ -100,20 +105,20 @@ Al cerrar la limpieza se añadirán `valido`, `motivo_descarte` y los flags de b
 ├── README.md                       # Este archivo: decisiones y enlaces
 ├── specs_TODO.md                   # Hitos, reparto y checklist
 ├── requirements.txt                # Librerías (numpy, pandas, rasterio, matplotlib, Jupyter)
-├── src/                            # Módulos del pipeline (config + carga; limpieza pendiente)
+├── src/                            # Pipeline (config + carga + diagnóstico + limpieza + silver)
 ├── notebooks/
-│   ├── tiff_a_dataframe.ipynb      # Paso 1: TIFF → tabla (ANTES)
+│   ├── tiff_a_dataframe.ipynb      # Paso 1: TIFF → tabla (ANTES, importa src/)
 │   └── 01_eda_lst_sevilla.ipynb    # Paso 2: EDA (importa src/)
 ├── data/
 │   ├── README.md                   # Muestra, variables y generación de silver
 │   ├── raw/                        # Original local, NO versionado
 │   │   ├── <scene_id>/             # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
 │   │   └── raw_manifest.csv        # Tamaño y SHA-256 de los 12 ficheros (sí se versiona)
-│   └── silver/                     # Salida limpia (vacía hasta cerrar el pipeline)
+│   └── silver/                     # Salida limpia (CSV, GeoTIFFs, GeoJSON)
 ├── docs/
 │   └── entregas/
 │       ├── 00_ideas.md             # Actividad 0
-│       └── 01_python.md            # Entrega de la Actividad 1 (pendiente)
+│       └── 01_python.md            # Entrega de la Actividad 1
 └── LICENSE
 ```
 
@@ -130,16 +135,14 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Obtener la muestra (instrucciones en data/README.md) y ejecutar el pipeline
-#    (pendiente: src/pipeline.py aún no existe)
 python -m src.pipeline
 
-# 4. Mientras el pipeline no esté cerrado, cargar las 3 escenas en tabla (Paso 1)
-#    y explorarlas con el EDA del Paso 2 (se ejecutan desde la carpeta notebooks/)
+# 4. Explorar (se ejecutan desde la carpeta notebooks/)
 jupyter notebook notebooks/tiff_a_dataframe.ipynb
 jupyter notebook notebooks/01_eda_lst_sevilla.ipynb
 ```
 
-Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. El paso 1 (TIFF→tabla) ya está operativo; `python -m src.pipeline` y el notebook de EDA `01_eda_lst_sevilla.ipynb` estarán operativos cuando se cierren los hitos 2–4 de [`specs_TODO.md`](./specs_TODO.md).
+Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. El pipeline genera `data/silver/` (CSV, GeoTIFFs limpios y GeoJSON del AOI).
 
 ## Roadmap
 
@@ -150,7 +153,7 @@ Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o
 - [x] Verificar y ampliar las fuentes de datos (`QA_PIXEL`, `MTL`)
 - [x] Cargar las 3 escenas y convertir TIFF→tabla (`notebooks/tiff_a_dataframe.ipynb`, 219.474 filas)
 - [x] Primer análisis exploratorio de datos (`notebooks/01_eda_lst_sevilla.ipynb`)
-- [ ] Pipeline de limpieza reproducible y capa silver
+- [x] Pipeline de limpieza reproducible y capa silver (`src/pipeline.py`, `data/silver/`)
 - [ ] Primer prototipo del MVP
 - [ ] Definir el objetivo numérico del criterio de éxito
 

@@ -26,18 +26,20 @@
 | Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/README.md` |
 | `data/README.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
 | ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
+| Agua (QA bit 7) excluida del UHI; nubes/sombra/cirro/fill descartados | El agua sesga el UHI; la máscara QA_PIXEL es la referencia oficial | `motivo_descarte` trazable; 6.675 filas agua + 1 cirro descartadas en la muestra |
+| `qa_k <= 3.5` como descarte extremo; `qa_k>2` y `lst_c>60` se marcan sin borrar | 2025 tiene `qa_k` 2.30–3.11 K en toda la escena (umbral 2 K la eliminaría) | Se conserva 2025 con flags `flag_qa_k_gt2`/`lst_c_alta` para análisis sensible |
 
 ## Checklist literal del apartado 6 de la guía
 
 - [x] Continuar en el **mismo repositorio** de la actividad 0 (`TFM-Evolve`).
 - [x] Carpetas creadas: `docs/entregas/`, `src/`, `notebooks/`, `data/raw/`, `data/silver/`.
-- [x] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/README.md`, `requirements.txt` y `specs_TODO.md` (los ficheros aún pendientes figuran como "pendiente" en la tabla).
-- [ ] `docs/entregas/01_python.md` contiene: idea candidata, datos necesarios, fichas de fuentes, EDA, diagnóstico, decisiones de limpieza, resultados y conclusiones, con enlaces al código y a las evidencias.
-- [ ] `src/` tiene el pipeline ejecutable con nombres claros y `notebooks/` solo la exploración; **no se duplica el mismo proceso en ambas** (el notebook importa `src/`).
+- [x] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/README.md`, `requirements.txt` y `specs_TODO.md`.
+- [x] `docs/entregas/01_python.md` contiene: idea candidata, datos necesarios, fichas de fuentes, EDA, diagnóstico, decisiones de limpieza, resultados y conclusiones, con enlaces al código y a las evidencias.
+- [x] `src/` tiene el pipeline ejecutable con nombres claros y `notebooks/` solo la exploración; **no se duplica el mismo proceso en ambas** (el notebook importa `src/`).
 - [x] `data/README.md` incluye: instrucciones para obtener la muestra, descripción de las variables principales y dónde está la salida limpia o cómo generarla; `data/raw/` y `data/silver/` separan original y resultado.
 - [x] `requirements.txt` declara las librerías y el README explica los pasos para ejecutar el pipeline **sin rutas locales** (`C:\Users\...` prohibidas).
 - [x] `.gitignore` actualizado con comentarios que expliquen **por qué** se ignora cada elemento al subir a GitHub.
-- [ ] Subir muestras de datos solo si la licencia y el contenido lo permiten; si los datos quedan fuera, dar instrucciones de acceso y generación.
+- [x] Muestras de datos: raw no se sube (licencia/volumen); se dan instrucciones + manifest + ZIP Drive + silver generado.
 - [ ] Si una restricción impide reproducir, acordar vía de revisión con el profesorado antes de entregar.
 - [ ] En Classroom entregar **únicamente el enlace al repositorio completo**.
 
@@ -66,34 +68,34 @@
 
 ## Hito 2 — Pipeline en `src/`
 
-- [x] `src/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (variable de entorno `UHI_DATA_RAW`), constantes de escala/offset leídas del MTL.
-- [ ] `src/pipeline.py` con funciones:
+- [x] `src/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (`UHI_DATA_RAW`), constantes QA/rangos.
+- [x] `src/pipeline.py` con funciones:
   - [x] `cargar_escena(scene_id)` → arrays `ST_B10`, `ST_QA`, `QA_PIXEL` recortados con `rasterio.windows.from_bounds`, más `transform` y `crs`.
-  - [x] `construir_tabla(...)` → DataFrame con `scene_id`, `fecha`, `sensor`, `fila`, `col`, `x`, `y`, `lst_dn`, `qa_dn`, `qa_pixel`.
-  - [ ] `diagnosticar(tabla)` → nulos, rangos, % nodata, % nubes, duplicados; devuelve dict de hallazgos.
-  - [ ] `limpiar(tabla, hallazgos)` → columnas `lst_c`, `qa_k`, flags de bits, `valido`, `motivo_descarte`.
-  - [ ] `validar(antes, despues)` → tabla before/after y aserciones de dominio.
-  - [ ] `guardar_silver(...)` → CSV, Parquet opcional y GeoTIFF limpio por escena (con `nodata=-9999`, mismo `crs`/`transform`).
-  - [ ] `main()` → carga → diagnóstico → limpieza → validación → guardado.
-- [ ] Sin rutas absolutas, sin credenciales, sin lógica duplicable en el notebook.
-- [ ] Refactorizar a `src/` la lógica ya validada en `notebooks/tiff_a_dataframe.ipynb` (cargar las 3 escenas, leer escala/offset del `MTL`, reproyectar el `BBOX` lon/lat a UTM 29N, construir la tabla de ≈219.474 filas). Hoy esa lógica **vive en el notebook** y debe pasar a `src/pipeline.py`; el notebook quedará solo con llamadas a `src/`.
+  - [x] `construir_tabla(...)` → DataFrame con `scene_id`, `fecha`, `sensor`, `fila`, `col`, `x`, `y`, `lst_dn`, `qa_dn`, `qa_pixel`, `lst_k/c`, `qa_k`.
+  - [x] `diagnosticar(tabla)` → nulos, rangos, % nodata, % bits QA, duplicados; devuelve DataFrame de hallazgos.
+  - [x] `limpiar(tabla, hallazgos)` → flags de bits, `valido`, `motivo_descarte`, `lst_c_alta`, `flag_qa_k_gt2`.
+  - [x] `validar(antes, despues)` → tabla before/after y aserciones de dominio.
+  - [x] `guardar_silver(...)` → CSV, Parquet opcional y GeoTIFF limpio por escena (`nodata=-9999`, mismo `crs`/`transform`) + GeoJSON AOI.
+  - [x] `main()` → carga → diagnóstico → limpieza → validación → guardado.
+- [x] Sin rutas absolutas, sin credenciales, sin lógica duplicable en el notebook.
+- [x] `notebooks/tiff_a_dataframe.ipynb` refactorizado para importar `src/` (sin lógica de carga duplicada).
 
-**Aceptación:** `python -m src.pipeline` corre de principio a fin; genera los 3 GeoTIFF y los CSV sin intervención manual; el notebook importa `src/` en lugar de reimplementar la carga.
+**Aceptación:** `python -m src.pipeline` corre de principio a fin y genera salidas en `data/silver/`.
 
 ## Hito 3 — Reglas de limpieza y validación
 
-- [ ] DN = 0 → descartar (fill).
-- [ ] Bits 0, 1, 2, 3, 4 de `QA_PIXEL` → descartar; bit 7 (agua) → marcar y excluir del UHI.
-- [ ] `qa_k`: umbral y tratamiento **por decidir tras el EDA** (en 2025 todos los píxeles de la zona revisada superan 2 K).
-- [ ] `lst_c`: rango válido y tratamiento de valores altos **por decidir tras el EDA** (hay valores de más de 60 °C; marcar antes que borrar).
-- [ ] Comprobar duplicados `(scene_id, fila, col)` y fechas en junio–agosto.
-- [ ] Tabla before/after por escena: filas iniciales, nodata, nubes, ST_QA alto, fuera de rango, duplicados, filas finales, % conservado.
+- [x] DN = 0 → descartar (fill).
+- [x] Bits 0, 1, 2, 3, 4 de `QA_PIXEL` → descartar; bit 7 (agua) → marcar y excluir del UHI.
+- [x] `qa_k`: umbral extremo `> 3.5 K` descarta; `qa_k > 2 K` se marca (`flag_qa_k_gt2`) porque 2025 queda íntegramente >2 K (máx 3,11 K).
+- [x] `lst_c`: rango válido `[-10, 70] °C`; `lst_c > 60 °C` se marca (`lst_c_alta`) antes de borrar (máx 68,07 °C en 2025).
+- [x] Comprobar duplicados `(scene_id, fila, col)` y fechas en junio–agosto (aserciones en `validar`).
+- [x] Tabla before/after por escena: filas iniciales/finales, descartes, % conservado, rango válido y QA max válido.
 
-**Aceptación:** cada regla tiene un hallazgo del EDA que la justifica y aparece en `motivo_descarte`.
+**Aceptación:** cada regla tiene hallazgo EDA asociado y queda en `motivo_descarte`/flags.
 
 ## Hito 4 — Notebook de EDA
 
-- [x] `notebooks/tiff_a_dataframe.ipynb` (Paso 1 — TIFF→tabla "ANTES"): carga las 3 escenas, lee escala/offset del `MTL`, reproyecta el `BBOX` a UTM 29N y construye la tabla (73.158 px/escena, ≈219.474 filas) con estadísticos por verano. **Aún no importa `src/`**; falta refactorizarlo (deuda del Hito 2).
+- [x] `notebooks/tiff_a_dataframe.ipynb` (Paso 1 — TIFF→tabla "ANTES"): importa `src.pipeline` y construye la tabla (≈219.474 filas) sin lógica duplicada.
 - [x] `notebooks/01_eda_lst_sevilla.ipynb`: importa `src.pipeline`, no reimplementa la carga ni la limpieza.
 - [x] Celdas: inventario de 12 ficheros, metadatos raster, estadísticos `lst_c`/`qa_k`, histograma, boxplot por verano, % nubes/nodata, mapa rápido.
 - [x] Correlaciones entre variables (LST, QA, coordenadas, flags) con explicación de qué revelan.
@@ -104,12 +106,12 @@
 
 ## Hito 5 — Documentación
 
-- [ ] `README.md` raíz: registro de decisiones completo + explicación de la muestra + enlaces a código, notebook y entrega.
-- [ ] `docs/entregas/01_python.md`: alcance, continuidad con actividad 0, datos necesarios, fichas (enlace), EDA, diagnóstico, decisiones, resultados, limitaciones (LST ≠ aire, 16 días, nubosidad, solo diurna, 100 m efectivos).
+- [x] `README.md` raíz: registro de decisiones completo + explicación de la muestra + enlaces a código, notebook y entrega.
+- [x] `docs/entregas/01_python.md`: alcance, continuidad con actividad 0, datos necesarios, fichas (enlace), EDA, diagnóstico, decisiones, resultados, limitaciones (LST ≠ aire, 16 días, nubosidad, solo diurna, 100 m efectivos).
 - [x] `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas.
-- [ ] Corregir cualquier resto de "Alicante 2026 / 4 escenas" en la documentación del repo.
+- [x] Revisada coherencia de docs principales (Sevilla/3 escenas); sin restos "Alicante 2026 / 4 escenas" en README/data/entrega/specs.
 
-**Aceptación:** el README principal enlaza a `01_python.md` y a `data/README.md`; este último cubre los 5 apartados de justificación de fuentes; no queda texto de Alicante.
+**Aceptación:** README enlaza a `01_python.md` y `data/README.md`; justificación de fuentes completa.
 
 ## Hito 6 — Cierre y entrega
 

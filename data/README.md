@@ -54,7 +54,7 @@ Las tres son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre
 
 Los 12 ficheros se listan en `raw/raw_manifest.csv`, con su tamaño (`bytes`) y SHA-256.
 
-Con el AOI del notebook (misma caja lon/lat reproyectada a UTM 29N) cada escena produce **73.158 píxeles**, es decir **≈219.474 filas** en la tabla combinada. Estadísticos ya observados en el Paso 1 (sin limpiar, `lst_c` en °C): mediana 45,8 / 45,0 / 49,7 y máximo 56,8 / 59,4 / 68,1 para 2023 / 2024 / 2025; `qa_k_max` 2,30 / 2,37 / 3,11 K. Los descartes de nodata, nubes, sombra, agua y rango **aún no se aplican**; se harán en la limpieza con una columna `motivo_descarte`.
+Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce **73.158 píxeles**, es decir **≈219.474 filas** en la tabla combinada. Estadísticos observados (ANTES de limpiar, `lst_c` en °C): mediana 45,8 / 45,0 / 49,7 y máximo 56,8 / 59,4 / 68,1 para 2023 / 2024 / 2025; `qa_k_max` 2,30 / 2,37 / 3,11 K. La limpieza descarta agua (y cualquier fill/nube/sombra/cirro/nodata/rango fuera de dominio) con `motivo_descarte`, conservando 212.798 filas válidas (96,8–97,2% por escena).
 
 ## 4. Cómo obtener los 12 ficheros
 
@@ -99,13 +99,21 @@ Si el hash no coincide con el manifest, volver a descargar ese fichero.
 
 ## 7. Dónde está la salida y cómo generarla
 
-**Objetivo (pendiente):** `python -m src.pipeline` generará en `data/silver/` el CSV principal `lst_sevilla_muestra.csv`, el Parquet opcional `lst_sevilla_muestra.parquet` y un `lst_<fecha>_clean.tif` por escena, con `nodata = -9999` y el mismo `crs`/`transform`. Hoy `src/` es solo un placeholder, así que `data/silver/` sigue vacía.
+**Pipeline (reproducible):** desde la raíz del repo:
 
-**Estado actual (Paso 1, sin limpieza):** el notebook [`../notebooks/tiff_a_dataframe.ipynb`](../notebooks/tiff_a_dataframe.ipynb) carga las 3 escenas y construye la tabla "ANTES" en memoria (no guarda nada). Se ejecuta desde la carpeta `notebooks/` y produce ≈219.474 filas con columnas:
+```bash
+python -m src.pipeline
+```
 
-`scene_id, fecha, sensor, fila, col, x, y, lst_dn, qa_dn, qa_pixel, lst_k, lst_c, qa_k`
+Genera en `data/silver/`:
+- `lst_sevilla_muestra.csv` (tabla completa, con flags `qa_*`, `valido`, `motivo_descarte`, `lst_c_alta`, `flag_qa_k_gt2`).
+- `lst_<YYYYMMDD>_clean.tif` por escena (LST en °C, `nodata=-9999`, mismo `crs`/`transform` que la escena recortada).
+- `lst_sevilla_bbox.geojson` (AOI para visualización).
+- `lst_sevilla_muestra.parquet` opcional (si `pyarrow` está instalado).
 
-`fila`/`col` son la clave para reconstruir el GeoTIFF posterior usando el `transform`/`crs` que el notebook guarda por escena. La escala/offset se leen del `MTL.txt`. Esta lógica deberá moverse a `src/pipeline.py`; el notebook de EDA importará esas funciones y no duplicará el proceso.
+**Paso 1 (ANTES, sin limpiar):** el notebook [`../notebooks/tiff_a_dataframe.ipynb`](../notebooks/tiff_a_dataframe.ipynb) importa `src.pipeline` y construye la tabla en memoria (≈219.474 filas) para inspección.
+
+Columnas base: `scene_id, fecha, sensor, fila, col, x, y, lst_dn, qa_dn, qa_pixel, lst_k, lst_c, qa_k`. `fila`/`col` + `transform`/`crs` permiten reconstruir el GeoTIFF. La escala/offset se leen del `MTL.txt`.
 
 ## 8. Qué NO se sube a GitHub y por qué
 

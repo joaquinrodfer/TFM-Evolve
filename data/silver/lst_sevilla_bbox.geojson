@@ -1,0 +1,46 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "AOI Sevilla LST",
+        "scene_id_ejemplo": "LC08_L2SP_202034_20230704_20230717_02_T1",
+        "crs": "EPSG:4326",
+        "bbox": [
+          -6.03,
+          37.35,
+          -5.94,
+          37.42
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -6.03,
+              37.35
+            ],
+            [
+              -5.94,
+              37.35
+            ],
+            [
+              -5.94,
+              37.42
+            ],
+            [
+              -6.03,
+              37.42
+            ],
+            [
+              -6.03,
+              37.35
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
