@@ -246,6 +246,3 @@ Desktop.ini
 
 # NOTA: no se ignoran '*.tif' de forma global, porque los GeoTIFF limpios de
 # data/silver/ sí forman parte de la evidencia entregable de la Actividad 1.
-
-# Manifest de datos crudos y documentación Markdown local.
-data/raw/raw_manifest.csv
