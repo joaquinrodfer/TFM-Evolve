@@ -10,7 +10,7 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 | 2 | Límite municipal (CNIG) | AOI de Sevilla | Sí (descargado, sin procesar) | Confirmado (06/12/2026) |
 | 3 | Tree Cover Density (Copernicus) | Arbolado | Sí (descargado, sin procesar) | Confirmado (06/12/2026) |
 | 4 | INE: población y renta por sección censal | Vulnerabilidad | Sí (descargado, sin procesar) | Confirmado (06/12/2026) |
-| 5 | AEMET OpenData | Temperatura del aire | No | Pendiente (clave solicitada, sin respuesta) |
+| 5 | AEMET OpenData | Temperatura del aire | Sí (descargado, sin procesar) | Confirmado (10/12/2026) |
 | 6 | Imperviousness Density (Copernicus) | Sellado del suelo | No | No probado (ampliación) |
 | 7 | Urban Atlas (Copernicus) | Uso del suelo | No | No probado (ampliación) |
 | 8 | Catastro INSPIRE | Edificios | No | No probado (ampliación) |
@@ -65,14 +65,20 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 5. Temperatura del aire (AEMET OpenData)
 
-- **Origen y acceso.** [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/inicio), API REST v2.0 (`https://opendata.aemet.es/opendata`) documentada en [opendata.aemet.es/dist](https://opendata.aemet.es/dist/index.html). Cada petición lleva una clave en la cabecera `api_key`; la respuesta devuelve `descripcion`, `estado`, `datos` (URL con el JSON real) y `metadatos`. La clave se pide con un formulario de correo y comprobación ([Obtención API Key](https://opendata.aemet.es/centrodedescargas/altaUsuario)). **Acceso a datos: pendiente.** El 06/12/2026 se solicitó la clave tres veces y el correo no llegó; no se ha comprobado si es gratuita ni su plazo de entrega. Fecha de acceso a los datos: pendiente.
-- **Condiciones de uso.** Cesión gratuita y no exclusiva con reproducción, distribución, comunicación pública y transformación, comercial y no comercial ([nota legal](https://www.aemet.es/es/nota_legal), noviembre de 2016, también enlazada como licencia en la especificación de la API). Atribución: "© AEMET" o "Fuente: AEMET"; no desnaturalizar la información ni sugerir respaldo de AEMET. No cita ninguna licencia Creative Commons. La clave no se sube al repositorio.
+- **Origen y acceso.** [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/inicio), API REST v2.0 (`https://opendata.aemet.es/opendata`) documentada en [opendata.aemet.es/dist](https://opendata.aemet.es/dist/index.html). Requiere una clave gratuita que llega por correo ([Obtención API Key](https://opendata.aemet.es/centrodedescargas/altaUsuario)); la entrega no fue inmediata. La clave va en la cabecera `api_key` y cada respuesta devuelve `estado`, `datos` (URL con el JSON real) y `metadatos`. Fecha de acceso: 10/12/2026. Peticiones usadas:
+  - Inventario de estaciones: `/api/valores/climatologicos/inventarioestaciones/todasestaciones`.
+  - Climatologías diarias: `/api/valores/climatologicos/diarios/datos/fechaini/{inicio}/fechafin/{fin}/estacion/{indicativos}`, una petición por cada julio de 2023, 2024 y 2025 con las 16 estaciones de la provincia de Sevilla.
+  - Los 8 ficheros JSON (datos y metadatos) están en `data/raw/aemet/`, sin transformar, en codificación ISO-8859-15.
+- **Condiciones de uso.** Cesión gratuita y no exclusiva con reproducción, distribución, comunicación pública y transformación, comercial y no comercial ([nota legal](https://www.aemet.es/es/nota_legal), noviembre de 2016). Los metadatos de cada descarga lo repiten: "Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma". Atribución: "© AEMET" o "Fuente: AEMET"; no desnaturalizar la información ni sugerir respaldo de AEMET. No cita ninguna licencia Creative Commons. La clave no se sube al repositorio.
 - **Protección y privacidad.** Observaciones meteorológicas de estaciones, sin datos personales.
-- **Frecuencia y cobertura.** Dos servicios relevantes (consultados en la especificación el 06/12/2026):
-  - Observación convencional: solo las **últimas 12 horas**, por lo que no sirve para los veranos 2023-2025.
-  - Climatologías diarias: por rango de fechas y estación, una vez al día; es el servicio útil para la muestra. Periodo histórico disponible y límite de días por petición: por comprobar. La API puede responder con el código 429 al sobrepasar sus límites, que no se detallan.
-  - También hay un inventario de estaciones climatológicas para localizar las de Sevilla.
-- **Granularidad y variables.** Fila esperada = un día en una estación; identificador: indicativo climatológico (`idema`). Variables y unidades: por comprobar con la primera descarga. Es un dato puntual, no una malla: se asigna la estación más cercana a cada zona. Sirve para contrastar la LST con la temperatura del aire, y una temperatura diaria no se corresponde con la hora de paso de Landsat (11:02 UTC).
+- **Frecuencia y cobertura.** Dato diario, publicado según sus metadatos con un retraso de 4 días. Muestra: julio de 2023, 2024 y 2025, 1.447 filas de 16 estaciones (496 en 2023, 455 en 2024 y 496 en 2025; 2024 está incompleto). El inventario tiene 926 estaciones en España. Cerca de la ciudad están Sevilla Aeropuerto (`5783`), Sevilla Tablada (`5790Y`) y Tomares (`5788X`, fuera del municipio); las dos primeras tienen temperatura máxima los 31 días de los tres julios. Tomares no tiene fila el 22/07/2024, una de las fechas de Landsat. El servicio de observación convencional solo da las últimas 12 horas y no sirve para veranos pasados.
+- **Granularidad y variables.**
+  - Una fila = un día en una estación; identificador `(indicativo, fecha)`, sin duplicados en la muestra.
+  - Variables principales: `tmed`, `tmin` y `tmax` (°C), `horatmin` y `horatmax` (UTC), `prec` (mm), `hrMedia`, `hrMax` y `hrMin` (%), `velmedia` y `racha` (m/s), `sol` (horas), `presMax` y `presMin` (hPa).
+  - Formato: todos los valores llegan como texto, con coma decimal. Hay valores especiales: `Ip` en `prec` (menos de 0,1 mm) y `Varias` en las columnas de hora.
+  - Ausentes: temperatura casi completa (3 filas sin `tmed` y `tmin`, 2 sin `tmax`); `sol` falta en 1.267 filas y la presión en 1.010.
+  - Rangos en la muestra: `tmin` de 9,8 a 28,0 °C y `tmax` de 25,0 a 44,9 °C; ninguna fila con `tmin` mayor que `tmax`.
+  - Es un dato puntual, no una malla: se asigna la estación más cercana a cada zona. Sirve para contrastar la LST con la temperatura del aire, pero son valores diarios y no corresponden a la hora de paso de Landsat (11:02 UTC).
 
 # Fuentes de ampliación (no probadas)
 

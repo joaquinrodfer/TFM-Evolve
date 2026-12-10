@@ -5,7 +5,7 @@ Este documento explica qué datos hay, dónde se guardan, cómo obtenerlos y có
 ## 1. Contenido de esta carpeta
 
 - `raw/`: ficheros originales, sin transformar, uno por fuente. **No se suben** a GitHub (solo se versiona `raw/raw_manifest.csv`).
-- `raw/raw_manifest.csv`: inventario del raw (23 ficheros) con ruta, tamaño y SHA-256. **Sí se versiona**.
+- `raw/raw_manifest.csv`: inventario del raw (31 ficheros) con ruta, tamaño y SHA-256.
 - `silver/`: salida limpia (CSV, Parquet y GeoTIFF). Se versiona solo si la licencia y el contenido lo permiten.
 - `README.md`: este archivo.
 
@@ -19,15 +19,16 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 | Límite municipal (CNIG) | `cnig/` | Capa de recintos municipales y documentación | Recorte del AOI de Sevilla | 06/12/2026 |
 | Tree Cover Density (Copernicus) | `tcd/` | Tesela E29N17 de 2024 (zip) | Cobertura de arbolado | 06/12/2026 |
 | Renta y población por sección (INE) | `ine/` | 2 CSV y seccionado de 2024 (zip) | Vulnerabilidad de la población | 06/12/2026 |
+| AEMET OpenData | `aemet/` | Estaciones y datos diarios de julio 2023-2025 (8 JSON) | Temperatura del aire | 10/12/2026 |
 
-Otras fuentes: AEMET (temperatura del aire) está pendiente de recibir la clave de acceso, sin datos descargados. El resto de fuentes propuestas, de ampliación o descartadas, no se han probado; ver sus fichas.
+El resto de fuentes propuestas, de ampliación o descartadas, no se han probado; ver sus fichas.
 
 ## 3. Cómo obtener el raw
 
 ### Opción A: ZIP compartido (acordada por el equipo)
 
-1. Descargar `raw_sevilla_2026-12-06.zip` (unos 500 MB) desde Drive: **[enlace pendiente de añadir tras subir el zip]**.
-2. **Extraerlo dentro de `data/raw/`**, de forma que aparezcan directamente `landsat/`, `cnig/`, `ine/` y `tcd/`, sin carpeta intermedia.
+1. Descargar `raw_sevilla_2026-12-10.zip` (unos 500 MB) desde Drive: **[enlace pendiente de añadir tras subir el zip]**.
+2. **Extraerlo dentro de `data/raw/`**, de forma que aparezcan directamente `landsat/`, `cnig/`, `ine/`, `tcd/` y `aemet/`, sin carpeta intermedia.
 3. Verificar con el manifest (sección 4).
 
 ### Opción B: descarga manual de cada fuente
@@ -36,6 +37,7 @@ Otras fuentes: AEMET (temperatura del aire) está pendiente de recibir la clave 
 - **CNIG:** en el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos), descargar el Shapefile "Límites y Unidades Administrativas Actuales" (157 MB). Solo se usa la capa `recintos_municipales_inspire_peninbal_etrs89`; el resto del paquete (líneas límite, Canarias, Ceuta y Melilla) no se usa.
 - **TCD:** en el [Copernicus Browser](https://browser.dataspace.copernicus.eu/) (cuenta gratuita de Copernicus Data Space), capa "TCD 10m Yearly", buscar productos sobre Sevilla y descargar la tesela `CLMS_HRLVLCC_TCD_S2024_R10m_E29N17_03035_V01_R00` (la que contiene Sevilla).
 - **INE:** tablas [31205](https://www.ine.es/jaxiT3/Tabla.htm?t=31205&L=0) (renta) y [31213](https://www.ine.es/jaxiT3/Tabla.htm?t=31213&L=0) (demográficos) del Atlas de distribución de renta de los hogares, provincia de Sevilla, con todos los indicadores, en CSV; y `seccionado_2024.zip` de [Cartografía secciones censales](https://www.ine.es/dyngs/DAB/index.htm?cid=1389).
+- **AEMET:** pedir una clave gratuita en [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/altaUsuario), guardarla en un fichero `.env` en la raíz del repo (`AEMET_API_KEY=...`) y ejecutar `python src/descarga_aemet.py` ([código](../src/descarga_aemet.py)). Descarga el inventario de estaciones y los datos diarios de julio de 2023, 2024 y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
 
 Los zips de TCD y del seccionado del INE se guardan **sin descomprimir**.
 
@@ -92,6 +94,10 @@ Un registro = un píxel de 10 m (rejilla de 10.000 x 10.000 píxeles), una banda
 
 Los CSV están en formato largo: una fila = unidad territorial (municipio, distrito o sección), indicador y periodo (2015 a 2024), con separador `;`, decimal con coma y miles con punto. La sección se identifica con `CUSEC` (10 dígitos) en la cartografía y con el código al inicio del texto en los CSV. Hay valores ausentes (vacíos o con ".") por aclarar. El seccionado de 2024 (ETRS89 UTM 30N) tiene 521 secciones en Sevilla frente a las 542 de los CSV.
 
+### Temperatura del aire (AEMET)
+
+Un registro = un día en una estación (`indicativo`, `fecha`). Variables clave: `tmed`, `tmin`, `tmax` (°C) y `hrMedia` (%). Los JSON están en ISO-8859-15 y los valores son texto con coma decimal. Estaciones más cercanas a la ciudad: `5783` (aeropuerto) y `5790Y` (Tablada).
+
 ## 6. Dónde está la salida y cómo generarla
 
 ```bash
@@ -104,7 +110,7 @@ Genera en `data/silver/`: `lst_sevilla_muestra.csv` (principal), `lst_sevilla_mu
 
 - `data/raw/*`: cientos de MB. Solo se versiona el manifest.
 - `*_urls.tsv`: URLs firmadas caducadas y posibles tokens.
-- `.env`, claves de API y credenciales: secretos (por ejemplo, la clave de AEMET cuando llegue).
+- `.env`, claves de API y credenciales: secretos (por ejemplo, la clave de AEMET, que se guarda en `.env`).
 - Temporales (`*.tmp`, `*.bak`).
 
 ## 8. Limitaciones
@@ -113,3 +119,4 @@ Genera en `data/silver/`: `lst_sevilla_muestra.csv` (principal), `lst_sevilla_mu
 - **Límite municipal:** la geometría tiene una incertidumbre de unos 40 m.
 - **TCD:** una sola tesela y un solo año (2024); resolución de 10 m distinta de la de Landsat.
 - **INE:** el seccionado de 2024 no incluye 21 de las 542 secciones de Sevilla que aparecen en los CSV.
+- **AEMET:** datos diarios y puntuales, que no coinciden con la hora de paso de Landsat; julio de 2024 está incompleto en algunas estaciones.
