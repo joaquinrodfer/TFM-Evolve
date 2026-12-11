@@ -3,7 +3,7 @@
 ## 1. Contenido de esta carpeta
 
 - `raw/`: ficheros originales de USGS, en `raw/<scene_id>/` (sin subcarpeta `landsat/`) que no se suben.
-- `silver/`: salida limpia (CSV/Parquet/GeoTIFF). Se versiona solo si la licencia y el contenido lo permiten. **Vacía de momento**: el pipeline aún no se ha cerrado.
+- `silver/`: salida limpia versionada (CSV principal, GeoTIFF limpio por escena y GeoJSON del AOI). El Parquet es opcional y no se incluye.
 - `raw/raw_manifest.csv`: inventario del **raw seleccionado** (12 ficheros, sin transformar) con tamaño y SHA-256. **Sí se versiona**. No es silver: la salida limpia se genera después en `silver/`.
 - `README.md`: este archivo: ficha de la fuente, cómo obtener la muestra y cómo generar la salida.
 
@@ -109,7 +109,7 @@ Genera en `data/silver/`:
 - `lst_sevilla_muestra.csv` (tabla completa, con flags `qa_*`, `valido`, `motivo_descarte`, `lst_c_alta`, `flag_qa_k_gt2`).
 - `lst_<YYYYMMDD>_clean.tif` por escena (LST en °C, `nodata=-9999`, mismo `crs`/`transform` que la escena recortada).
 - `lst_sevilla_bbox.geojson` (AOI para visualización).
-- `lst_sevilla_muestra.parquet` opcional (si `pyarrow` está instalado).
+- **Parquet — opcional, no incluido**: `lst_sevilla_muestra.parquet` solo se genera si `pyarrow` está instalado; no forma parte de la entrega.
 
 **Paso 1 (ANTES, sin limpiar):** el notebook [`../notebooks/tiff_a_dataframe.ipynb`](../notebooks/tiff_a_dataframe.ipynb) importa `src.pipeline` y construye la tabla en memoria (≈219.474 filas) para inspección.
 

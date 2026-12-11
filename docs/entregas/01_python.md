@@ -72,7 +72,7 @@ Generadas por `python -m src.pipeline` en `data/silver/`:
 - `lst_sevilla_muestra.csv` (tabla completa con flags y validación).
 - `lst_20230704_clean.tif`, `lst_20240722_clean.tif`, `lst_20250709_clean.tif` (LST °C, `nodata=-9999`, mismo CRS/transform).
 - `lst_sevilla_bbox.geojson` (AOI, visible en GitHub).
-- `lst_sevilla_muestra.parquet` (opcional; requiere `pyarrow`).
+- **Parquet — OPCIONAL, NO INCLUIDO** en esta entrega: `lst_sevilla_muestra.parquet` requiere `pyarrow` y no se genera ni se versiona; el CSV es la tabla principal.
 
 ## 8. Reproducibilidad
 

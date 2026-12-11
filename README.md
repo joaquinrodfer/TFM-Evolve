@@ -47,7 +47,7 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 - Fuente: Landsat 8/9 C2 L2, bandas `ST_B10` y `ST_QA` (más `QA_PIXEL` y `MTL.txt` para las escenas seleccionadas), descargadas desde EarthExplorer (USGS).
 - Muestra evaluable: 3 escenas, una por verano (04/07/2023, 22/07/2024 y 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, recortada a ~8×8 km en torno a Sevilla (UTM 29N, EPSG:32629). Cada escena da **73.158 píxeles**; total **≈219.474 filas**.
 - La descarga completa inicial eran 56 escenas × 2 bandas (5,9 GB; pendiente de confirmar a qué path corresponde). **El raw no se sube a GitHub**: se conserva en local en `data/raw/<scene_id>/` y se documenta cómo obtenerlo en `data/README.md`.
-- La salida limpia se genera en `data/silver/` como CSV (principal), Parquet opcional y GeoTIFF limpio por escena. Original y resultado se mantienen separados.
+- La salida limpia se genera en `data/silver/` como CSV (principal), GeoTIFF limpio por escena y GeoJSON del AOI. El Parquet es opcional y **no se incluye** en la entrega. Original y resultado se mantienen separados.
 - Granularidad de la tabla: **una fila = un píxel de la rejilla entregada de 30 m en una escena y fecha concretas** (resolución térmica efectiva ~100 m, remuestreada a 30 m por USGS). Identificador: `(scene_id, fila, col)`.
 - LST es **temperatura superficial diurna**, no temperatura del aire, derivada de la medida térmica nativa ~100 m y representada en la rejilla de 30 m; esta limitación se mantiene en todas las conclusiones.
 
