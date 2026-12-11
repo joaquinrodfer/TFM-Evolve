@@ -20,8 +20,9 @@ Las rutas se configuran con la variable de entorno `UHI_DATA_RAW`; por defecto s
 - DOI del producto (según el `MTL`): `https://doi.org/10.5066/P9OGBGM6`.
 
 ### Condiciones de uso
-- **Pendiente de comprobar:** Landsat Collection 2 se considera dato abierto de USGS/NASA, pero falta verificar y enlazar el texto oficial de condiciones antes de redistribuir.
-- No asumir permisos solo por ser descargable. El raw completo no se publica; se comparten instrucciones y una muestra pequeña.
+- **Dato de dominio público (USGS/NASA).** USGS declara que sus datos producidos son de dominio público y la página oficial de Landsat Collection 2 indica que **no hay restricciones de uso** de los productos Landsat. Verificado en <https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits> y <https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products>.
+- Se pide (no obligatorio) citar el producto: Earth Resources Observation and Science (EROS) Center. (2020). *Landsat 8-9 Operational Land Imager / Thermal Infrared Sensor Level-2, Collection 2* [dataset]. U.S. Geological Survey. <https://doi.org/10.5066/P9OGBGM6>.
+- El raw completo no se publica en el repo; se comparten instrucciones y una muestra pequeña, y el acceso al ZIP de Drive es solo para los integrantes del proyecto.
 
 ### Protección y privacidad
 - La LST satelital no contiene datos personales.
@@ -59,7 +60,7 @@ Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce **73.
 ## 4. Cómo obtener los 12 ficheros
 
 ### Opción A — ZIP compartido (acordada por el equipo)
-1. Descargar `lst_sevilla_3escenas.zip` desde [el siguiente enlace de Drive](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link).
+1. Descargar `lst_sevilla_3escenas.zip` desde [el siguiente enlace de Drive](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link). Solo acceso para los integrantes del proyecto
 2. Extraer una carpeta por escena en `data/raw/<scene_id>/`.
 3. Verificar `bytes` y `sha256` contra `raw/raw_manifest.csv` (sección 5).
 

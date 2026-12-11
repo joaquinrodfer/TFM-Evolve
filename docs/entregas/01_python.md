@@ -16,7 +16,7 @@
 
 | Fuente | Origen/acceso | Licencia/uso | Privacidad | Frecuencia/cobertura | Variables/granularidad |
 |---|---|---|---|---|---|
-| Landsat 8/9 C2 L2 ST (USGS) | EarthExplorer, descarga manual (cuenta gratuita) | Datos abiertos USGS/NASA; texto oficial pendiente de enlazar antes de redistribuir | Sin datos personales | Revisita 16 días (8 días combinado); muestra 3 días de julio 2023-2025, AOI Sevilla | Píxel 30 m (térmica ~100 m), por escena/fecha: `ST_B10` (LST DN), `ST_QA` (incertidumbre), `QA_PIXEL` (bits), MTL (escala/offset) |
+| Landsat 8/9 C2 L2 ST (USGS) | EarthExplorer, descarga manual (cuenta gratuita) | Dominio público USGS/NASA; sin restricciones de uso (citar DOI 10.5066/P9OGBGM6) | Sin datos personales | Revisita 16 días (8 días combinado); muestra 3 días de julio 2023-2025, AOI Sevilla | Píxel 30 m (térmica ~100 m), por escena/fecha: `ST_B10` (LST DN), `ST_QA` (incertidumbre), `QA_PIXEL` (bits), MTL (escala/offset) |
 
 Detalle completo (5 apartados) y trazabilidad/hash: [`../../data/README.md`](../../data/README.md) y [`../../data/raw/raw_manifest.csv`](../../data/raw/raw_manifest.csv).
 

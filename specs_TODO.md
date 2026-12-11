@@ -116,9 +116,9 @@
 ## Hito 6 — Cierre y entrega
 
 - [x] Ejecutar pipeline y notebook desde cero en un clon limpio (verificado: `python -m src.pipeline` + ambos notebooks con `UHI_DATA_RAW` apuntando al raw local).
-- [ ] Checklist: muestra real, acceso confirmado vs pendiente, licencia/privacidad, granularidad y frecuencia, limpieza justificada, comparación antes/después, instrucciones que funcionan.
+- [x] Checklist: muestra real, acceso confirmado vs pendiente, licencia/privacidad, granularidad y frecuencia, limpieza justificada, comparación antes/después, instrucciones que funcionan (verificado; Drive restringido a integrantes del proyecto).
 - [x] Checking: no hay rutas `C:\Users\...`, credenciales, `.env` ni raw en el repo (verificado con `git grep`/`git ls-files`).
-- [ ] Comprobar enlaces internos y externos (USGS/Landsat).
+- [x] Comprobar enlaces internos y externos (USGS/Landsat): internos OK (15/15); USGS/DOI verificados; enlace Drive restringido a integrantes.
 - [ ] Commit final, push a `origin/main` y entrega del enlace en Classroom.
 
 ---

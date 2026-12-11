@@ -162,3 +162,5 @@ Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o
 Este proyecto se distribuye bajo licencia MIT.
 
 > Los datos de terceros (USGS/Landsat, AEMET, Copernicus, portales municipales, etc.) tienen sus propias condiciones de reutilización. Solo se suben muestras cuando su licencia y contenido lo permiten; en caso contrario se proporcionan instrucciones de acceso y generación.
+
+> **Datos Landsat (USGS/NASA):** de dominio público y sin restricciones de uso. Cita oficial: Earth Resources Observation and Science (EROS) Center. (2020). *Landsat 8-9 Operational Land Imager / Thermal Infrared Sensor Level-2, Collection 2* [dataset]. U.S. Geological Survey. https://doi.org/10.5066/P9OGBGM6 — detalle en [`data/README.md`](./data/README.md).
