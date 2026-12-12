@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Flujo de datos UHI Sevilla: de Landsat crudo a capa limpia",
+    "output": "docs/diagramas/flujo_datos_uhi.html",
+    "viewBox": [
+      1070,
+      520
+    ],
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "recorrido",
+        "label": "Recorrido completo",
+        "focus": [
+          "usgs",
+          "raw",
+          "tabla",
+          "limpieza",
+          "csv"
+        ],
+        "note": "Una sola fuente, tres escenas y un camino trazable hasta la tabla limpia."
+      },
+      {
+        "id": "integridad",
+        "label": "Integridad del raw",
+        "focus": [
+          "raw",
+          "manifest"
+        ],
+        "note": "Los 12 ficheros originales se verifican con bytes y SHA-256 antes de procesar."
+      },
+      {
+        "id": "salidas",
+        "label": "Salidas silver",
+        "focus": [
+          "limpieza",
+          "csv",
+          "tif",
+          "geojson"
+        ],
+        "note": "La limpieza produce tabla, rásteres limpios y el encuadre del AOI."
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "1 · Fuente"
+    },
+    {
+      "label": "2 · Raw"
+    },
+    {
+      "label": "3 · Tabla"
+    },
+    {
+      "label": "4 · Limpieza"
+    },
+    {
+      "label": "5 · Silver"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "usgs",
+      "type": "external",
+      "label": "USGS EarthExplorer",
+      "sublabel": "Landsat 8-9 C2 L2 + QA",
+      "tag": "1 fuente",
+      "stage": 0,
+      "row": 1,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "raw",
+      "type": "database",
+      "label": "data/raw/",
+      "sublabel": "3 escenas · 12 ficheros",
+      "tag": "320 MB · sin versionar",
+      "stage": 1,
+      "row": 1,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "manifest",
+      "type": "security",
+      "label": "raw_manifest.csv",
+      "sublabel": "bytes + SHA-256 de los 12",
+      "tag": "integridad",
+      "stage": 1,
+      "row": 2,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "tabla",
+      "type": "database",
+      "label": "Tabla píxel (ANTES)",
+      "sublabel": "219.474 filas · 1 píxel/fila",
+      "tag": "MTL calibra · AOI recorta",
+      "stage": 2,
+      "row": 1,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "limpieza",
+      "type": "security",
+      "label": "Control de calidad",
+      "sublabel": "diag → limpiar → validar",
+      "tag": "10 reglas + asserts",
+      "stage": 3,
+      "row": 1,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "csv",
+      "type": "database",
+      "label": "CSV limpio",
+      "sublabel": "212.798 válidos · 25 col.",
+      "tag": "principal · 45 MB",
+      "stage": 4,
+      "row": 1,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "tif",
+      "type": "database",
+      "label": "3 GeoTIFF",
+      "sublabel": "LST °C · nodata −9999",
+      "tag": "QGIS",
+      "stage": 4,
+      "row": 0,
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "geojson",
+      "type": "database",
+      "label": "GeoJSON AOI",
+      "sublabel": "Sevilla · EPSG:4326",
+      "tag": "contexto",
+      "stage": 4,
+      "row": 2,
+      "width": 140,
+      "height": 58
+    }
+  ],
+  "flows": [
+    {
+      "id": "descarga",
+      "from": "usgs",
+      "to": "raw",
+      "label": "descarga",
+      "classification": "adquisición",
+      "variant": "emphasis"
+    },
+    {
+      "id": "huella",
+      "from": "raw",
+      "to": "manifest",
+      "label": "SHA-256",
+      "classification": "verificación",
+      "variant": "dashed",
+      "labelAt": [
+        315,
+        336
+      ]
+    },
+    {
+      "id": "bandas",
+      "from": "raw",
+      "to": "tabla",
+      "label": "3 bandas",
+      "classification": "lectura",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reglas",
+      "from": "tabla",
+      "to": "limpieza",
+      "label": "QA",
+      "classification": "calidad"
+    },
+    {
+      "id": "tabla-limpia",
+      "from": "limpieza",
+      "to": "csv",
+      "label": "válidas",
+      "classification": "tabla",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rejilla",
+      "from": "limpieza",
+      "to": "tif",
+      "label": "ráster",
+      "classification": "espacial",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left",
+      "via": [
+        [
+          745,
+          157
+        ]
+      ]
+    },
+    {
+      "id": "encuadre",
+      "from": "limpieza",
+      "to": "geojson",
+      "label": "AOI",
+      "classification": "contexto",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          745,
+          385
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Entrada: una sola fuente",
+      "items": [
+        "Landsat 8-9 C2 L2 · 3 escenas (2023–2025)",
+        "Una fuente integrada; CNIG/TCD/INE/AEMET pendientes",
+        "Raw 320 MB fuera de Git; solo manifest versionado"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Reglas que deciden qué es limpio",
+      "items": [
+        "Descartan fill, nodata, nubes/sombra, agua y QA alta",
+        "Marcan sin borrar: qa_k > 2 K y LST > 60 °C",
+        "Cada fila conserva valido y motivo_descarte"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Salida limpia",
+      "items": [
+        "219.474 → 212.798 válidas (97,0 %)",
+        "Descartes: 6.675 de agua y 1 de cirro",
+        "CSV + 3 GeoTIFF + GeoJSON con flags"
+      ]
+    }
+  ]
+}
