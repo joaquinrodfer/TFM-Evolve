@@ -10,7 +10,7 @@
 - `src/` = código ejecutable (pipeline de limpieza). `notebooks/` = exploración, correlaciones y gráficos. El notebook **importa** funciones de `src/`; no se reimplementa el proceso.
 - `README.md` raíz = diario único de decisiones (qué, por qué, consecuencia) y explicación de la muestra. Hasta que se diga lo contrario, es la fuente de verdad.
 - `docs/entregas/01_python.md` = documento formal de la entrega (EDA, diagnóstico, limpieza, resultados).
-- `data/README.md` = **obligatorio**: justificación de las fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia y cobertura, granularidad y variables), además de la obtención de la muestra y la generación de silver. No es un fichero opcional ni se sustituye por el README raíz.
+- `data/notas.md` = **obligatorio**: justificación de las fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia y cobertura, granularidad y variables), además de la obtención de la muestra y la generación de silver. No es un fichero opcional ni se sustituye por el README raíz.
 - Ramas: cada feature nueva sale de `DEV` como `feat/<slug>` (minúsculas y guiones). La integración en `DEV` y el merge a `main` los ordena el responsable del repositorio y requieren **aprobación del grupo entero**; no se mergea sin instrucción explícita.
 - Cada hito se cierra con un commit y marcando sus casillas. No se marca nada "hecho" sin criterio de aceptación verificado.
 
@@ -23,9 +23,9 @@
 | 3 escenas (04/07/2023, 22/07/2024, 09/07/2025), `LC08`, path/row `202034` | `201034` no cubre Sevilla (DN = 0); un día de julio por verano | 73.158 filas por escena, ≈219.474 en total con 8×8 km; ejecutable en minutos |
 | Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL.txt` para las 3 escenas | Máscara real de nubes y sombras, y escala oficial | 12 ficheros en local; `ST_QA` queda como control secundario |
 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
-| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/README.md` |
-| `data/README.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
-| ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/README.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
+| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/notas.md` |
+| `data/notas.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
+| ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/notas.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
 | Agua (QA bit 7) excluida del UHI; nubes/sombra/cirro/fill descartados | El agua sesga el UHI; la máscara QA_PIXEL es la referencia oficial | `motivo_descarte` trazable; 6.675 filas agua + 1 cirro descartadas en la muestra |
 | `qa_k <= 3.5` como descarte extremo; `qa_k>2` y `lst_c>60` se marcan sin borrar | 2025 tiene `qa_k` 2.30–3.11 K en toda la escena (umbral 2 K la eliminaría) | Se conserva 2025 con flags `flag_qa_k_gt2`/`lst_c_alta` para análisis sensible |
 
@@ -33,10 +33,10 @@
 
 - [x] Continuar en el **mismo repositorio** de la actividad 0 (`TFM-Evolve`).
 - [x] Carpetas creadas: `docs/entregas/`, `src/`, `notebooks/`, `data/raw/`, `data/silver/`.
-- [x] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/README.md`, `requirements.txt` y `specs_TODO.md`.
+- [x] **Enlazar desde el `README.md` raíz** todos los elementos de la entrega: `docs/entregas/01_python.md`, `src/`, `notebooks/`, `data/notas.md`, `requirements.txt` y `specs_TODO.md`.
 - [x] `docs/entregas/01_python.md` contiene: idea candidata, datos necesarios, fichas de fuentes, EDA, diagnóstico, decisiones de limpieza, resultados y conclusiones, con enlaces al código y a las evidencias.
 - [x] `src/` tiene el pipeline ejecutable con nombres claros y `notebooks/` solo la exploración; **no se duplica el mismo proceso en ambas** (el notebook importa `src/`).
-- [x] `data/README.md` incluye: instrucciones para obtener la muestra, descripción de las variables principales y dónde está la salida limpia o cómo generarla; `data/raw/` y `data/silver/` separan original y resultado.
+- [x] `data/notas.md` incluye: instrucciones para obtener la muestra, descripción de las variables principales y dónde está la salida limpia o cómo generarla; `data/raw/` y `data/silver/` separan original y resultado.
 - [x] `requirements.txt` declara las librerías y el README explica los pasos para ejecutar el pipeline **sin rutas locales** (`C:\Users\...` prohibidas).
 - [x] `.gitignore` actualizado con comentarios que expliquen **por qué** se ignora cada elemento al subir a GitHub.
 - [x] Muestras de datos: raw no se sube (licencia/volumen); se dan instrucciones + manifest + ZIP Drive + silver generado.
@@ -58,13 +58,13 @@
 ## Hito 1 — Adquisición y trazabilidad de la muestra
 
 - [x] Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL` de las 3 escenas `202034` (01/12/2026).
-- [x] Preparar `lst_sevilla_3escenas.zip` con los 12 ficheros nuevos y subirlo a Drive del grupo; sustituir `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>` en `data/README.md` por el enlace real.
+- [x] Preparar `lst_sevilla_3escenas.zip` con los 12 ficheros nuevos y subirlo a Drive del grupo; sustituir `<PEGAR_ENLACE_DRIVE_UNIVERSIDAD>` en `data/notas.md` por el enlace real.
 - [x] Completar `data/raw/raw_manifest.csv` con `bytes` y `sha256` reales de los 12 ficheros.
 - [x] Verificar que los 3 `MTL` contienen `TEMPERATURE_MULT_BAND_ST_B10` / `TEMPERATURE_ADD_BAND_ST_B10` y fecha de adquisición.
 - [x] Escribir en `README.md` raíz la explicación de la muestra: origen, 3 veranos, criterio de selección, qué se sube y qué no.
-- [x] Crear `data/README.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga, ZIP por Drive y justificación de la fuente Landsat LST en los 5 apartados.
+- [x] Crear `data/notas.md` (**obligatorio**): consulta EarthExplorer, nombres de escena, pasos para repetir la descarga, ZIP por Drive y justificación de la fuente Landsat LST en los 5 apartados.
 
-**Aceptación:** los 12 ficheros existen en local; el ZIP y su enlace están disponibles para los tres compañeros; el manifest tiene los 12 hashes; `data/README.md` justifica la fuente y no usa rutas absolutas.
+**Aceptación:** los 12 ficheros existen en local; el ZIP y su enlace están disponibles para los tres compañeros; el manifest tiene los 12 hashes; `data/notas.md` justifica la fuente y no usa rutas absolutas.
 
 ## Hito 2 — Pipeline en `src/`
 
@@ -108,10 +108,10 @@
 
 - [x] `README.md` raíz: registro de decisiones completo + explicación de la muestra + enlaces a código, notebook y entrega.
 - [x] `docs/entregas/01_python.md`: alcance, continuidad con actividad 0, datos necesarios, fichas (enlace), EDA, diagnóstico, decisiones, resultados, limitaciones (LST ≠ aire, 16 días, nubosidad, solo diurna, 100 m efectivos).
-- [x] `data/README.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas.
+- [x] `data/notas.md` (**obligatorio**): cómo obtener la muestra, cómo generar silver y justificación de fuentes (origen/acceso, licencia y condiciones de uso, privacidad, frecuencia/cobertura, granularidad y variables); sin rutas absolutas.
 - [x] Revisada coherencia de docs principales (Sevilla/3 escenas); sin restos "Alicante 2026 / 4 escenas" en README/data/entrega/specs.
 
-**Aceptación:** README enlaza a `01_python.md` y `data/README.md`; justificación de fuentes completa.
+**Aceptación:** README enlaza a `01_python.md` y `data/notas.md`; justificación de fuentes completa.
 
 ## Hito 6 — Cierre y entrega
 
@@ -132,7 +132,7 @@
 | 2. Pipeline `src/` | **responsable** | valida datos | revisa |
 | 3. Limpieza/validación | **responsable** | **responsable** | revisa |
 | 4. Notebook EDA | revisa | revisa | **responsable** |
-| 5. Documentación | `01_python.md` | README raíz | `data/README.md` |
+| 5. Documentación | `01_python.md` | README raíz | `data/notas.md` |
 | 6. Cierre/entrega | **responsable** | **responsable** | **responsable** (publica) |
 
 ## Dependencias

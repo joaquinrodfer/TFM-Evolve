@@ -220,14 +220,14 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Datos originales Landsat (5,9 GB): se conservan solo en local.
-# Se ignoran para no subir binaries pesados a GitHub; ver data/README.md para obtenerlos.
+# Se ignoran para no subir binaries pesados a GitHub; ver data/notas.md para obtenerlos.
 data/raw/*
 !data/raw/.gitkeep
 # El manifiesto del raw seleccionado SÍ se versiona para verificar hashes entre compañeros.
 !data/raw/raw_manifest.csv
 
 # URLs firmadas de EarthExplorer/USGS: caducan y pueden contener tokens de acceso.
-# Se regeneran siguiendo data/README.md en lugar de versionarse.
+# Se regeneran siguiendo data/notas.md en lugar de versionarse.
 landsat_sevilla_urls.tsv
 *_urls.tsv
 

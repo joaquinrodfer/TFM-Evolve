@@ -41,6 +41,21 @@
           "geojson"
         ],
         "note": "La limpieza produce tabla, rásteres limpios y el encuadre del AOI."
+      },
+      {
+        "id": "archivos",
+        "label": "Archivos y funciones",
+        "focus": [
+          "usgs",
+          "raw",
+          "manifest",
+          "tabla",
+          "limpieza",
+          "csv",
+          "tif",
+          "geojson"
+        ],
+        "note": "Adquisición manual (data/notas.md) · rutas y AOI en src/config.py · proceso y salidas en src/pipeline.py."
       }
     ]
   },
@@ -67,7 +82,7 @@
       "type": "external",
       "label": "USGS EarthExplorer",
       "sublabel": "Landsat 8-9 C2 L2 + QA",
-      "tag": "1 fuente",
+      "tag": "manual · data/notas.md",
       "stage": 0,
       "row": 1,
       "width": 140,
@@ -78,7 +93,7 @@
       "type": "database",
       "label": "data/raw/",
       "sublabel": "3 escenas · 12 ficheros",
-      "tag": "320 MB · sin versionar",
+      "tag": "src/config.py",
       "stage": 1,
       "row": 1,
       "width": 140,
@@ -89,7 +104,7 @@
       "type": "security",
       "label": "raw_manifest.csv",
       "sublabel": "bytes + SHA-256 de los 12",
-      "tag": "integridad",
+      "tag": "data/notas.md",
       "stage": 1,
       "row": 2,
       "width": 140,
@@ -99,8 +114,8 @@
       "id": "tabla",
       "type": "database",
       "label": "Tabla píxel (ANTES)",
-      "sublabel": "219.474 filas · 1 píxel/fila",
-      "tag": "MTL calibra · AOI recorta",
+      "sublabel": "cargar_escena · tabla",
+      "tag": "src/pipeline.py",
       "stage": 2,
       "row": 1,
       "width": 140,
@@ -111,7 +126,7 @@
       "type": "security",
       "label": "Control de calidad",
       "sublabel": "diag → limpiar → validar",
-      "tag": "10 reglas + asserts",
+      "tag": "src/pipeline.py",
       "stage": 3,
       "row": 1,
       "width": 140,
@@ -121,8 +136,8 @@
       "id": "csv",
       "type": "database",
       "label": "CSV limpio",
-      "sublabel": "212.798 válidos · 25 col.",
-      "tag": "principal · 45 MB",
+      "sublabel": "guardar_silver()",
+      "tag": "src/pipeline.py",
       "stage": 4,
       "row": 1,
       "width": 140,
@@ -132,8 +147,8 @@
       "id": "tif",
       "type": "database",
       "label": "3 GeoTIFF",
-      "sublabel": "LST °C · nodata −9999",
-      "tag": "QGIS",
+      "sublabel": "guardar_silver()",
+      "tag": "src/pipeline.py",
       "stage": 4,
       "row": 0,
       "width": 140,
@@ -143,8 +158,8 @@
       "id": "geojson",
       "type": "database",
       "label": "GeoJSON AOI",
-      "sublabel": "Sevilla · EPSG:4326",
-      "tag": "contexto",
+      "sublabel": "exportar_geojson()",
+      "tag": "src/pipeline.py",
       "stage": 4,
       "row": 2,
       "width": 140,
@@ -234,7 +249,7 @@
       "title": "Entrada: una sola fuente",
       "items": [
         "Landsat 8-9 C2 L2 · 3 escenas (2023–2025)",
-        "Una fuente integrada; CNIG/TCD/INE/AEMET pendientes",
+        "AEMET: src/descarga_aemet.py; resto pendiente",
         "Raw 320 MB fuera de Git; solo manifest versionado"
       ]
     },
@@ -244,7 +259,7 @@
       "items": [
         "Descartan fill, nodata, nubes/sombra, agua y QA alta",
         "Marcan sin borrar: qa_k > 2 K y LST > 60 °C",
-        "Cada fila conserva valido y motivo_descarte"
+        "limpiar() deja valido y motivo_descarte"
       ]
     },
     {
@@ -253,7 +268,7 @@
       "items": [
         "219.474 → 212.798 válidas (97,0 %)",
         "Descartes: 6.675 de agua y 1 de cirro",
-        "CSV + 3 GeoTIFF + GeoJSON con flags"
+        "Ejecuta: python -m src.pipeline"
       ]
     }
   ]

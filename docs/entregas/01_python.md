@@ -10,7 +10,7 @@
 - **Variable analizada (MVP):** LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) + control de calidad (`ST_QA`, `QA_PIXEL`) y metadatos (`MTL.txt`).
 - **Muestra evaluable:** 3 escenas, una por verano (04/07/2023, 22/07/2024, 09/07/2025), sensor `LC08`, WRS-2 path/row `202034`, recorte ~8×8 km en torno a Sevilla (BBOX lon/lat `-6.03,37.35,-5.94,37.42`, reproyectado a UTM 29N EPSG:32629).
 - **Granularidad:** 1 fila = 1 píxel de la rejilla entregada de 30 m en una escena/fecha (resolución térmica nativa ~100 m, remuestreada a 30 m por USGS). Clave: `(scene_id, fila, col)`. Total: 219.474 filas (73.158 por escena).
-- **Fuente:** USGS EarthExplorer, dataset `Landsat 8-9 OLI/TIRS C2 L2` (DOI en MTL). Acceso y condiciones detallados en [`../../data/README.md`](../../data/README.md).
+- **Fuente:** USGS EarthExplorer, dataset `Landsat 8-9 OLI/TIRS C2 L2` (DOI en MTL). Acceso y condiciones detallados en [`../../data/notas.md`](../../data/notas.md).
 
 ## 2. Fuentes (resumen)
 
@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | Landsat 8/9 C2 L2 ST (USGS) | EarthExplorer, descarga manual (cuenta gratuita) | Dominio público USGS/NASA; sin restricciones de uso (citar DOI 10.5066/P9OGBGM6) | Sin datos personales | Revisita 16 días (8 días combinado); muestra 3 días de julio 2023-2025, AOI Sevilla | Píxel 30 m (térmica ~100 m), por escena/fecha: `ST_B10` (LST DN), `ST_QA` (incertidumbre), `QA_PIXEL` (bits), MTL (escala/offset) |
 
-Detalle completo (5 apartados) y trazabilidad/hash: [`../../data/README.md`](../../data/README.md) y [`../../data/raw/raw_manifest.csv`](../../data/raw/raw_manifest.csv).
+Detalle completo (5 apartados) y trazabilidad/hash: [`../../data/notas.md`](../../data/notas.md) y [`../../data/raw/raw_manifest.csv`](../../data/raw/raw_manifest.csv).
 
 ## 3. EDA (evidencia)
 
@@ -78,7 +78,7 @@ Generadas por `python -m src.pipeline` en `data/silver/`:
 
 ```bash
 pip install -r requirements.txt
-# Colocar los 12 ficheros en data/raw/<scene_id>/ (ver data/README.md)
+# Colocar los 12 ficheros en data/raw/<scene_id>/ (ver data/notas.md)
 python -m src.pipeline
 # Exploración:
 jupyter notebook notebooks/01_eda_lst_sevilla.ipynb

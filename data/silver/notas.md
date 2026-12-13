@@ -1,4 +1,4 @@
-# data/silver
+# Notas — data/silver
 
 Salida limpia generada por `python -m src.pipeline` (`src/pipeline.py`).
 
