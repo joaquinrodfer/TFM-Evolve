@@ -4,7 +4,7 @@ Antes de ejecutar, crear un fichero .env en la raíz del repo con: AEMET_API_KEY
 
 La clave se pide en https://opendata.aemet.es/centrodedescargas/altaUsuario
 
-Uso, desde la raíz del repo: python src/descarga_aemet.py
+Uso, desde la raíz del repo: python -m src.aemet.download
 """
 import json
 import os
@@ -13,8 +13,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[1]
-DESTINO = Path(os.environ.get("UHI_DATA_RAW", RAIZ / "data" / "raw")) / "aemet"
+from src.common.config import RAW_DIR, REPO_ROOT
+
+RAIZ = REPO_ROOT
+DESTINO = RAW_DIR / "aemet"
 API = "https://opendata.aemet.es/opendata/api"
 ANIOS = [2023, 2024, 2025]
 

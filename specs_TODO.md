@@ -23,7 +23,7 @@
 | 3 escenas (04/07/2023, 22/07/2024, 09/07/2025), `LC08`, path/row `202034` | `201034` no cubre Sevilla (DN = 0); un día de julio por verano | 73.158 filas por escena, ≈219.474 en total con 8×8 km; ejecutable en minutos |
 | Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL.txt` para las 3 escenas | Máscara real de nubes y sombras, y escala oficial | 12 ficheros en local; `ST_QA` queda como control secundario |
 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
-| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/notas.md` |
+| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/lst_landsat/config.py`, documentado en README y `data/notas.md` |
 | `data/notas.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
 | ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/notas.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
 | Agua (QA bit 7) excluida del UHI; nubes/sombra/cirro/fill descartados | El agua sesga el UHI; la máscara QA_PIXEL es la referencia oficial | `motivo_descarte` trazable; 6.675 filas agua + 1 cirro descartadas en la muestra |
@@ -68,8 +68,8 @@
 
 ## Hito 2 — Pipeline en `src/`
 
-- [x] `src/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (`UHI_DATA_RAW`), constantes QA/rangos.
-- [x] `src/pipeline.py` con funciones:
+- [x] `src/lst_landsat/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (`UHI_DATA_RAW`), constantes QA/rangos.
+- [x] `src/lst_landsat/pipeline.py` con funciones:
   - [x] `cargar_escena(scene_id)` → arrays `ST_B10`, `ST_QA`, `QA_PIXEL` recortados con `rasterio.windows.from_bounds`, más `transform` y `crs`.
   - [x] `construir_tabla(...)` → DataFrame con `scene_id`, `fecha`, `sensor`, `fila`, `col`, `x`, `y`, `lst_dn`, `qa_dn`, `qa_pixel`, `lst_k/c`, `qa_k`.
   - [x] `diagnosticar(tabla)` → nulos, rangos, % nodata, % bits QA, duplicados; devuelve DataFrame de hallazgos.
@@ -80,7 +80,7 @@
 - [x] Sin rutas absolutas, sin credenciales, sin lógica duplicable en el notebook.
 - [x] `notebooks/tiff_a_dataframe.ipynb` refactorizado para importar `src/` (sin lógica de carga duplicada).
 
-**Aceptación:** `python -m src.pipeline` corre de principio a fin y genera salidas en `data/silver/`.
+**Aceptación:** `python -m src.lst_landsat.pipeline` corre de principio a fin y genera salidas en `data/silver/`.
 
 ## Hito 3 — Reglas de limpieza y validación
 
@@ -115,7 +115,7 @@
 
 ## Hito 6 — Cierre y entrega
 
-- [x] Ejecutar pipeline y notebook desde cero en un clon limpio (verificado: `python -m src.pipeline` + ambos notebooks con `UHI_DATA_RAW` apuntando al raw local).
+- [x] Ejecutar pipeline y notebook desde cero en un clon limpio (verificado: `python -m src.lst_landsat.pipeline` + ambos notebooks con `UHI_DATA_RAW` apuntando al raw local).
 - [x] Checklist: muestra real, acceso confirmado vs pendiente, licencia/privacidad, granularidad y frecuencia, limpieza justificada, comparación antes/después, instrucciones que funcionan (verificado; Drive restringido a integrantes del proyecto).
 - [x] Checking: no hay rutas `C:\Users\...`, credenciales, `.env` ni raw en el repo (verificado con `git grep`/`git ls-files`).
 - [x] Comprobar enlaces internos y externos (USGS/Landsat): internos OK (15/15); USGS/DOI verificados; enlace Drive restringido a integrantes.
@@ -137,4 +137,4 @@
 
 ## Dependencias
 
-`Hito 0 → Hito 1 → Hito 2 → Hito 3 → Hito 4 → Hito 5 → Hito 6`. El Hito 4 puede empezar en paralelo con el 3 una vez exista `src/pipeline.py` con `cargar_escena` y `construir_tabla`.
+`Hito 0 → Hito 1 → Hito 2 → Hito 3 → Hito 4 → Hito 5 → Hito 6`. El Hito 4 puede empezar en paralelo con el 3 una vez exista `src/lst_landsat/pipeline.py` con `cargar_escena` y `construir_tabla`.

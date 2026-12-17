@@ -41,7 +41,7 @@ Gráficos (en el notebook): histograma LST por escena, boxplot por verano, distr
 - Sin nubes/sombras/fill en la muestra recortada, pero las reglas deben existir para reproducibilidad.
 - LST superficial diurna ≠ temperatura del aire (limitación estructural).
 
-## 5. Decisiones de limpieza (aplicadas en `src/pipeline.py`)
+## 5. Decisiones de limpieza (aplicadas en `src/lst_landsat/pipeline.py`)
 
 | Regla | Hallazgo que la motiva | Acción / campo |
 |---|---|---|
@@ -68,7 +68,7 @@ Total: 219.474 → 212.798 válidas. Descartes reales en esta muestra: agua (6.6
 
 ## 7. Salidas (capa silver)
 
-Generadas por `python -m src.pipeline` en `data/silver/`:
+Generadas por `python -m src.lst_landsat.pipeline` en `data/silver/`:
 - `lst_sevilla_muestra.csv` (tabla completa con flags y validación).
 - `lst_20230704_clean.tif`, `lst_20240722_clean.tif`, `lst_20250709_clean.tif` (LST °C, `nodata=-9999`, mismo CRS/transform).
 - `lst_sevilla_bbox.geojson` (AOI, visible en GitHub).
@@ -78,8 +78,8 @@ Generadas por `python -m src.pipeline` en `data/silver/`:
 
 ```bash
 pip install -r requirements.txt
-# Colocar los 12 ficheros en data/raw/<scene_id>/ (ver data/notas.md)
-python -m src.pipeline
+# Colocar los 12 ficheros en data/raw/lst-landsat/<scene_id>/ (ver data/notas.md)
+python -m src.lst_landsat.pipeline
 # Exploración:
 jupyter notebook notebooks/01_eda_lst_sevilla.ipynb
 ```

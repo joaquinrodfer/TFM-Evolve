@@ -9,7 +9,7 @@ de cada fuente están en [`docs/fichas_fuentes_islas_de_calor.md`](../docs/ficha
 
 - `raw/`: ficheros originales, sin transformar, uno por fuente. **No se suben** a
   GitHub (solo se versiona `raw/raw_manifest.csv`).
-  - Landsat: `raw/<scene_id>/` (sin subcarpeta `landsat/`).
+  - Landsat: `raw/lst-landsat/<scene_id>/`.
   - Resto de fuentes: `raw/<fuente>/` (`cnig/`, `tcd/`, `ine/`, `aemet/`).
 - `raw/raw_manifest.csv`: inventario del raw (ruta, tamaño y SHA-256). **Sí se
   versiona**. La columna `ruta` es relativa a `data/raw/`.
@@ -42,7 +42,7 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 1. Descargar `raw_sevilla_2026-12-10.zip` (unos 500 MB) desde Drive:
    **[enlace pendiente de añadir tras subir el zip]**.
 2. **Extraerlo dentro de `data/raw/`**, de forma que aparezcan directamente las
-   carpetas de cada fuente (`<scene_id>/`, `cnig/`, `ine/`, `tcd/`, `aemet/`),
+   carpetas de cada fuente (`lst-landsat/`, `cnig/`, `ine/`, `tcd/`, `aemet/`),
    sin carpeta intermedia.
 3. Verificar con el manifest (sección 4).
 
@@ -52,7 +52,7 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
   gratuita), dataset `Landsat 8-9 OLI/TIRS C2 L2`, WRS Path `202` y Row `34`,
   julio de 2023, 2024 y 2025. En las opciones de descarga: *Level-2 Surface
   Temperature Bands*, *Select Files*, y marcar `ST_B10.TIF`, `ST_QA.TIF`,
-  `QA_PIXEL.TIF` y `MTL.txt`. Guardar sin renombrar en `data/raw/<scene_id>/`.
+  `QA_PIXEL.TIF` y `MTL.txt`. Guardar sin renombrar en `data/raw/lst-landsat/<scene_id>/`.
 - **CNIG:** en el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos),
   descargar el Shapefile "Límites y Unidades Administrativas Actuales" (157 MB).
   Solo se usa la capa `recintos_municipales_inspire_peninbal_etrs89`; el resto del
@@ -69,7 +69,7 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 - **AEMET:** pedir una clave gratuita en
   [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/altaUsuario),
   guardarla en un fichero `.env` en la raíz del repo (`AEMET_API_KEY=...`) y
-  ejecutar `python src/descarga_aemet.py` ([código](../src/descarga_aemet.py)).
+  ejecutar `python -m src.aemet.download` ([código](../src/aemet/download.py)).
   Descarga el inventario de estaciones y los datos diarios de julio de 2023, 2024
   y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
 
@@ -163,7 +163,7 @@ valores son texto con coma decimal. Estaciones más cercanas a la ciudad: `5783`
 **Pipeline (reproducible):** desde la raíz del repo:
 
 ```bash
-python -m src.pipeline
+python -m src.lst_landsat.pipeline
 ```
 
 Genera en `data/silver/`:

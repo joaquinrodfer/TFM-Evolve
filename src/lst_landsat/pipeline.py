@@ -9,9 +9,9 @@ from rasterio.transform import xy
 from rasterio.warp import transform_bounds
 from rasterio.windows import from_bounds
 
-from .config import (
-    BBOX, BITS_DESCARTE, ESCENAS, LST_C_ALTA, LST_C_MAX, LST_C_MIN,
-    QA_BITS, QA_K_MAX, RAW_DIR, SILVER_DIR,
+from src.lst_landsat.config import (
+    BBOX, BITS_DESCARTE, ESCENAS, LANDSAT_RAW_DIR, LST_C_ALTA, LST_C_MAX, LST_C_MIN,
+    QA_BITS, QA_K_MAX, SILVER_DIR,
 )
 
 
@@ -25,7 +25,7 @@ def leer_mtl(path_mtl):
     return mtl
 
 
-def cargar_escena(scene_id, bbox=BBOX, raw_dir=RAW_DIR):
+def cargar_escena(scene_id, bbox=BBOX, raw_dir=LANDSAT_RAW_DIR):
     """Carga y recorta ST_B10, ST_QA y QA_PIXEL de una escena.
 
     Devuelve un dict con los arrays recortados, transform, crs y metadatos.
@@ -66,7 +66,7 @@ def cargar_escena(scene_id, bbox=BBOX, raw_dir=RAW_DIR):
     }
 
 
-def construir_tabla(scene_id, bbox=BBOX, raw_dir=RAW_DIR):
+def construir_tabla(scene_id, bbox=BBOX, raw_dir=LANDSAT_RAW_DIR):
     """Convierte una escena recortada al AOI en (DataFrame, meta)."""
     escena = cargar_escena(scene_id, bbox=bbox, raw_dir=raw_dir)
     st_b10 = escena["st_b10"]
@@ -105,7 +105,7 @@ def construir_tabla(scene_id, bbox=BBOX, raw_dir=RAW_DIR):
     return df, meta_out
 
 
-def cargar_tabla(escenas=ESCENAS, bbox=BBOX, raw_dir=RAW_DIR):
+def cargar_tabla(escenas=ESCENAS, bbox=BBOX, raw_dir=LANDSAT_RAW_DIR):
     """Carga varias escenas y devuelve (tabla combinada, metadatos por escena)."""
     tablas = []
     metadatos = {}

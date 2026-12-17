@@ -1,10 +1,7 @@
-"""Configuración del pipeline UHI: rutas, AOI y escenas."""
-import os
-from pathlib import Path
+"""Configuración del pipeline LST Landsat (UHI Sevilla)."""
+from src.common.config import RAW_DIR, REPO_ROOT, SILVER_DIR
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = Path(os.environ.get("UHI_DATA_RAW", str(REPO_ROOT / "data" / "raw")))
-SILVER_DIR = REPO_ROOT / "data" / "silver"
+LANDSAT_RAW_DIR = RAW_DIR / "lst-landsat"
 
 BBOX = (-6.03, 37.35, -5.94, 37.42)
 

@@ -1,6 +1,6 @@
 # Notas — data/silver
 
-Salida limpia generada por `python -m src.pipeline` (`src/pipeline.py`).
+Salida limpia generada por `python -m src.lst_landsat.pipeline` (`src/lst_landsat/pipeline.py`).
 
 - `lst_sevilla_muestra.csv`: tabla por píxel/escena. Conserva todas las filas; la validez se indica con `valido` y `motivo_descarte`.
 - `lst_<fecha>_clean.tif`: GeoTIFF por escena con `lst_c` solo para píxeles válidos (`nodata = -9999`).

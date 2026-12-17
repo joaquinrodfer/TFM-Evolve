@@ -31,17 +31,17 @@
 
 ## 4. Estructura y convenciones
 
-- `src/` = código ejecutable (pipeline). `notebooks/` = exploración que **importa `src/`** (no duplicar).
+- `src/` = código ejecutable por fuente (`src/<fuente>/`), p. ej. `src/lst_landsat/`, `src/aemet/`; rutas compartidas en `src/common/`. `notebooks/` = exploración que **importa `src/`** (no duplicar).
 - `README.md` = **único README general** (raíz): diario de decisiones (qué / por qué / consecuencia) → **fuente de verdad**.
 - Subcarpetas usan `notas.md`, no `README.md` (p. ej. `data/notas.md`, `data/silver/notas.md`).
 - `data/notas.md` = justificación de fuentes y obtención del dato.
 - `docs/entregas/NN_tema.md` = documento formal de cada actividad.
-- Ramas `feat/<slug>` desde `DEV`; **no mergear sin instrucción explícita** del grupo.
+- Ramas `feat/<slug>` desde `DEV` (una por fuente/cambio); **no mergear sin instrucción explícita** del grupo.
 - Sin rutas absolutas (`C:\Users\...`), sin credenciales, sin `.env`.
 
 ## 5. Datos y entorno
 
-- 3 escenas `LC08_..._202034` (2023-07-04, 2024-07-22, 2025-07-09), 73.158 px/escena ≈ 219.474 filas.
+- 3 escenas `LC08_..._202034` (2023-07-04, 2024-07-22, 2025-07-09) en `data/raw/lst-landsat/<scene_id>/`, 73.158 px/escena ≈ 219.474 filas.
 - AOI Sevilla, CRS **EPSG:32629**; raw en `data/raw/` (NO versionado).
 - Variable de entorno `UHI_DATA_RAW` para ubicar el raw.
 - Python 3.14.8; dependencias en `requirements.txt`.
@@ -49,7 +49,7 @@
 ## 6. Comandos clave
 
 - `pip install -r requirements.txt`
-- `python -m src.pipeline`  (carga → diagnóstico → limpieza → validación → silver)
+- `python -m src.lst_landsat.pipeline`  (LST Landsat: carga → diagnóstico → limpieza → validación → silver)
 - `jupyter notebook notebooks/01_eda_lst_sevilla.ipynb`
 
 ## 7. Reglas duras
