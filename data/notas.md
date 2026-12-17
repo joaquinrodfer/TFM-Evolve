@@ -11,6 +11,8 @@ de cada fuente están en [`docs/fichas_fuentes_islas_de_calor.md`](../docs/ficha
   GitHub (solo se versiona `raw/raw_manifest.csv`).
   - Landsat: `raw/<scene_id>/` (sin subcarpeta `landsat/`).
   - Resto de fuentes: `raw/<fuente>/` (`cnig/`, `tcd/`, `ine/`, `aemet/`).
+  - AEMET: además de los 8 JSON mensuales en `raw/aemet/`, hay un subdirectorio
+    por fecha alineada con Landsat (`raw/aemet/<YYYYMMDD>/`) con dos estaciones.
 - `raw/raw_manifest.csv`: inventario del raw (ruta, tamaño y SHA-256). **Sí se
   versiona**. La columna `ruta` es relativa a `data/raw/`.
 - `silver/`: salida limpia generada por el pipeline (CSV principal, GeoTIFF
@@ -28,7 +30,7 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 | Límite municipal (CNIG) | `cnig/` | Capa de recintos municipales y documentación | Recorte del AOI de Sevilla | 06/12/2026 |
 | Tree Cover Density (Copernicus) | `tcd/` | Tesela E29N17 de 2024 (zip) | Cobertura de arbolado | 06/12/2026 |
 | Renta y población por sección (INE) | `ine/` | 2 CSV y seccionado de 2024 (zip) | Vulnerabilidad de la población | 06/12/2026 |
-| AEMET OpenData | `aemet/` | Estaciones y datos diarios de julio 2023-2025 (8 JSON) | Temperatura del aire | 10/12/2026 |
+| AEMET OpenData | `aemet/`, `aemet/<YYYYMMDD>/` | 8 JSON mensuales de julio 2023-2025 + 3 días alineados con Landsat (2 estaciones) | Temperatura del aire | 10/12/2026 |
 
 El resto de fuentes propuestas, de ampliación o descartadas, no se han probado;
 ver sus fichas. Las tres escenas Landsat son Landsat 8 y no tienen relleno ni
@@ -42,8 +44,8 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 1. Descargar `raw_sevilla_2026-12-10.zip` (unos 500 MB) desde Drive:
    **[enlace pendiente de añadir tras subir el zip]**.
 2. **Extraerlo dentro de `data/raw/`**, de forma que aparezcan directamente las
-   carpetas de cada fuente (`<scene_id>/`, `cnig/`, `ine/`, `tcd/`, `aemet/`),
-   sin carpeta intermedia.
+   carpetas de cada fuente (`<scene_id>/`, `cnig/`, `ine/`, `tcd/`, `aemet/`,
+   con `aemet/<YYYYMMDD>/` para los días alineados), sin carpeta intermedia.
 3. Verificar con el manifest (sección 4).
 
 ### Opción B — descarga manual de cada fuente
@@ -72,6 +74,9 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
   ejecutar `python src/descarga_aemet.py` ([código](../src/descarga_aemet.py)).
   Descarga el inventario de estaciones y los datos diarios de julio de 2023, 2024
   y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
+  De esos JSON se extrajeron los días exactos de Landsat (`20230704`, `20240722`
+  y `20250709`) en `data/raw/aemet/<YYYYMMDD>/`, con las estaciones `5783` y
+  `5790Y`; cada fichero conserva la fila original del JSON mensual.
 
 Los zips de TCD y del seccionado del INE se guardan **sin descomprimir**.
 
@@ -154,9 +159,11 @@ UTM 30N) tiene 521 secciones en Sevilla frente a las 542 de los CSV.
 ### Temperatura del aire (AEMET)
 
 Un registro = un día en una estación (`indicativo`, `fecha`). Variables clave:
-`tmed`, `tmin`, `tmax` (°C) y `hrMedia` (%). Los JSON están en ISO-8859-15 y los
-valores son texto con coma decimal. Estaciones más cercanas a la ciudad: `5783`
-(aeropuerto) y `5790Y` (Tablada).
+`tmed`, `tmin`, `tmax` (°C) y `hrMedia` (%). Los JSON mensuales están en
+ISO-8859-15 y los valores son texto con coma decimal; los recortes por fecha se
+guardan en UTF-8 con la misma fila original. Estaciones más cercanas a la
+ciudad: `5783` (aeropuerto) y `5790Y` (Tablada), usadas en las tres fechas
+exactas de Landsat (`20230704`, `20240722`, `20250709`).
 
 ## 6. Cómo generar la salida (silver)
 
