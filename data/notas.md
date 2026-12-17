@@ -158,6 +158,30 @@ Un registro = un día en una estación (`indicativo`, `fecha`). Variables clave:
 valores son texto con coma decimal. Estaciones más cercanas a la ciudad: `5783`
 (aeropuerto) y `5790Y` (Tablada).
 
+### Columnas de la tabla silver
+
+Una fila representa un píxel de la rejilla de 30 m en una escena y fecha. Las
+unidades no están codificadas en los tipos de Pandas; se indican aquí.
+
+| Columna | Tipo | Unidad / significado | Nodata |
+|---|---|---|---|
+| `scene_id` | texto | Identificador de la escena Landsat | — |
+| `sensor` | texto | `SENSOR_ID` del MTL (p. ej. `OLI_TIRS`) | — |
+| `fecha` | fecha | `DATE_ACQUIRED` (YYYY-MM-DD) | — |
+| `fila`, `col` | entero | Posición del píxel dentro del recorte | — |
+| `x`, `y` | float | Centro del píxel en UTM 29N (EPSG:32629), metros | — |
+| `lst_dn` | uint16 | DN crudo de `ST_B10` | 0 |
+| `qa_dn` | int16 | DN crudo de `ST_QA` | -9999 |
+| `qa_pixel` | entero | Máscara de bits de `QA_PIXEL` | — |
+| `lst_k` | float | LST en kelvin: `lst_dn * scale + offset` | — |
+| `lst_c` | float | LST en °C: `lst_k - 273.15` | — |
+| `qa_k` | float | Incertidumbre LST en K: `qa_dn * 0.01` | — |
+| `qa_*` | bool | Flags de calidad por bit de `QA_PIXEL` | — |
+| `valido` | bool | Si el píxel pasa las reglas de limpieza | — |
+| `motivo_descarte` | texto | Primer motivo de descarte, o vacío si es válido | — |
+| `lst_c_alta` | bool | Marca `lst_c > 60 °C`; no descarta | — |
+| `flag_qa_k_gt2` | bool | Marca `qa_k > 2 K`; no descarta | — |
+
 ## 6. Cómo generar la salida (silver)
 
 **Pipeline (reproducible):** desde la raíz del repo:
@@ -180,6 +204,11 @@ Columnas base: `scene_id, fecha, sensor, fila, col, x, y, lst_dn, qa_dn,
 qa_pixel, lst_k, lst_c, qa_k`. `fila`/`col` + `transform`/`crs` permiten
 reconstruir el GeoTIFF. La escala/offset se leen del `MTL.txt`. Hoy el pipeline
 solo procesa Landsat; las demás fuentes aún no se han integrado.
+
+`motivo_descarte` guarda el primer criterio aplicable, en este orden: `fill_dn0`,
+`qa_nodata`, `qa_fill`, `nube_dilatada`, `cirro`, `nube`, `sombra_nube`, `agua`,
+`qa_k_alta` y `lst_fuera_rango`. Los umbrales y detalles están definidos en
+[`src/config.py`](../src/config.py) y [`src/pipeline.py`](../src/pipeline.py).
 
 **Paso 1 (ANTES, sin limpiar):** el notebook
 [`../notebooks/tiff_a_dataframe.ipynb`](../notebooks/tiff_a_dataframe.ipynb)

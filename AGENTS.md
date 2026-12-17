@@ -33,7 +33,7 @@
 
 - `src/` = código ejecutable (pipeline). `notebooks/` = exploración que **importa `src/`** (no duplicar).
 - `README.md` = **único README general** (raíz): diario de decisiones (qué / por qué / consecuencia) → **fuente de verdad**.
-- Subcarpetas usan `notas.md`, no `README.md` (p. ej. `data/notas.md`, `data/silver/notas.md`).
+- Las carpetas que necesiten documentación propia usan `notas.md`, no `README.md` (p. ej. `data/notas.md`).
 - `data/notas.md` = justificación de fuentes y obtención del dato.
 - `docs/entregas/NN_tema.md` = documento formal de cada actividad.
 - Ramas `feat/<slug>` desde `DEV`; **no mergear sin instrucción explícita** del grupo.

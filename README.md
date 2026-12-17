@@ -1,6 +1,6 @@
 # TFM Evolve
 
-**Estado:** 🟢 Actividad 1 en curso — Islas de calor urbanas (UHI) en Sevilla
+**Estado:** Actividad 2 en curso; tema por definir. La entrega de la Actividad 1 está documentada en [`docs/entregas/01_python.md`](./docs/entregas/01_python.md).
 
 ## Equipo
 
@@ -10,35 +10,29 @@
 | Rafa García | [@RafaGarcía](https://github.com/Rafa-Garcia-Data) |
 | Joaquín Rodríguez| [@JoaquínRodríguez](https://github.com/joaquinrodfer) |
 
-## Contexto
+## Proyecto
 
-Cada idea está descrita con problema, usuarios, datos, MVP y medida de éxito en [`docs/entregas/00_ideas.md`](./docs/entregas/00_ideas.md). Cuando recibamos su feedback decidiremos cuál desarrollar y completaremos este README.
-
-Ideas candidatas:
-1. Alerta temprana de inundaciones a escala local.
-2. Optimización de rutas de transporte público bajo demanda.
-3. Estudio de islas de calor urbanas y su relación con el arbolado.
-
-**Idea seleccionada para la Actividad 1:** la número 3, centrada en Sevilla y en la temperatura superficial (LST) diurna de Landsat 8/9 como muestra real de partida.
+Se continúa con la idea de estudiar las islas de calor urbanas y su relación con el arbolado en Sevilla. Las propuestas iniciales están en [`docs/entregas/00_ideas.md`](./docs/entregas/00_ideas.md).
 
 ## Objetivo del proyecto
 
 Detectar y caracterizar patrones de temperatura superficial (islas de calor) en Sevilla para identificar zonas calientes y priorizar actuaciones de mitigación (vegetación, sombra, materiales). El usuario principal es el técnico municipal de urbanismo y medio ambiente.
 
-**Alcance de esta entrega:** LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) de tres veranos (2023–2025) como muestra real para el análisis UHI. La banda térmica tiene resolución nativa ~100 m (TIRS), remuestreada/interpolada a 30 m por USGS en C2 L2. La selección es provisional pero viable; cualquier cambio de fuente o alcance se documenta aquí con su motivo.
+La Actividad 1 utiliza LST diurna Landsat 8/9 Collection 2 Level-2 (`ST_B10`) de tres veranos (2023–2025). La banda térmica tiene resolución nativa aproximada de 100 m y se entrega en una rejilla de 30 m. El alcance y las limitaciones se detallan en [`docs/entregas/01_python.md`](./docs/entregas/01_python.md).
 
 ## Entrega 1 — Python (fuentes, EDA y limpieza)
 
 Todos los elementos se enlazan desde este README, según pide la guía:
 
-| Elemento | Enlace | Estado |
-|---|---|---|
-| Documento central de la entrega | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) | creado |
-| Pipeline ejecutable | [`src/`](./src/) | `python -m src.pipeline` (carga, diagnóstico, limpieza, validación, silver) |
-| Exploración, correlaciones y gráficos | [`notebooks/`](./notebooks/) | [`tiff_a_dataframe.ipynb`](./notebooks/tiff_a_dataframe.ipynb) (TIFF→tabla, importa `src/`) y [`01_eda_lst_sevilla.ipynb`](./notebooks/01_eda_lst_sevilla.ipynb) (EDA ejecutado) |
-| Obtención de la muestra, variables y silver | [`data/notas.md`](./data/notas.md) | creado, [enlace](https://drive.google.com/file/d/1LA6-u3soPRlRjlk791VFfnnBQiVc5Nq6/view?usp=drive_link) |
-| Dependencias | [`requirements.txt`](./requirements.txt) | creado (verificado en Python 3.14.8) |
-| Hitos, responsables y checklist | [`specs_TODO.md`](./specs_TODO.md) | en curso |
+| Elemento | Enlace |
+|---|---|
+| Informe de la Actividad 1 | [`docs/entregas/01_python.md`](./docs/entregas/01_python.md) |
+| Pipeline | [`src/`](./src/) — `python -m src.pipeline` |
+| Notebooks | [`notebooks/`](./notebooks/) |
+| Datos: obtención, estructura y salidas | [`data/notas.md`](./data/notas.md) |
+| Fichas y evaluación de fuentes | [`docs/fichas_fuentes_islas_de_calor.md`](./docs/fichas_fuentes_islas_de_calor.md) |
+| Dependencias | [`requirements.txt`](./requirements.txt) |
+| Pendientes | [`specs_TODO.md`](./specs_TODO.md) |
 
 Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` solo la exploración; los notebooks **importan** funciones de `src/` para no duplicar el mismo proceso.
 
@@ -51,28 +45,7 @@ Convención de código: `src/` contiene el pipeline de limpieza y `notebooks/` s
 - Granularidad de la tabla: **una fila = un píxel de la rejilla entregada de 30 m en una escena y fecha concretas** (resolución térmica efectiva ~100 m, remuestreada a 30 m por USGS). Identificador: `(scene_id, fila, col)`.
 - LST es **temperatura superficial diurna**, no temperatura del aire, derivada de la medida térmica nativa ~100 m y representada en la rejilla de 30 m; esta limitación se mantiene en todas las conclusiones.
 
-### Unidades de las columnas de la tabla
-
-Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así que se documentan aquí; los valores se obtienen con las conversiones del `MTL.txt`.
-
-| Columna | Tipo | Unidad / significado | Nodata |
-|---|---|---|---|
-| `scene_id` | texto | Identificador de la escena Landsat | — |
-| `sensor` | texto | `SENSOR_ID` del MTL (p. ej. `OLI_TIRS`) | — |
-| `fecha` | fecha | `DATE_ACQUIRED` (YYYY-MM-DD) | — |
-| `fila`, `col` | entero | Posición del píxel dentro del recorte (adimensional) | — |
-| `x`, `y` | float | Metros, centro del píxel en UTM 29N (EPSG:32629) | — |
-| `lst_dn` | uint16 | DN crudo de `ST_B10` (adimensional) | 0 |
-| `qa_dn` | int16 | DN crudo de `ST_QA` (adimensional) | -9999 |
-| `qa_pixel` | entero | Máscara de bits de `QA_PIXEL` (adimensional) | — |
-| `lst_k` | float | Temperatura superficial en kelvin (K) = `lst_dn * scale + offset` | — |
-| `lst_c` | float | Temperatura superficial en grados Celsius (°C) = `lst_k - 273.15` | — |
-| `qa_k` | float | Incertidumbre de la LST en kelvin (K) = `qa_dn * 0.01` | — |
-| `qa_*` | bool | Flags por bit de `QA_PIXEL` (`fill`, `nube_dilatada`, `cirro`, `nube`, `sombra_nube`, `nieve`, `despejado`, `agua`) | — |
-| `valido` | bool | `True` si el píxel pasa las reglas de limpieza | — |
-| `motivo_descarte` | texto | Primera regla que descarta (`fill_dn0`, `qa_nodata`, bits QA, `agua`, `qa_k_alta`, `lst_fuera_rango`) o vacío | — |
-| `lst_c_alta` | bool | Marca `lst_c > 60 °C` (no descarta; revisión) | — |
-| `flag_qa_k_gt2` | bool | Marca `qa_k > 2 K` (incertidumbre alta, no descarta) | — |
+El diccionario de columnas, unidades y valores nodata está en [`data/notas.md`](./data/notas.md).
 
 ## Registro de decisiones
 
@@ -98,13 +71,14 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 | 2026-12-08 | Pipeline completo en `src/pipeline.py` (`diagnosticar`, `limpiar`, `validar`, `guardar_silver`, `main`) + GeoJSON AOI | Cerrar Hitos 2-3 con reglas trazables y salida reproducible | 219.474 filas → 212.798 válidas; descartes: agua (6.675) y 1 cirro; sin fill/nodata/nubes |
 | 2026-12-08 | Umbral `qa_k <= 3.5 K` y marcar `qa_k>2` / `lst_c>60` sin borrar | 2025 tiene `qa_k` 2.30–3.11 K en toda la escena; umbral 2 K eliminaría la escena más cálida | Se conserva 2025 con flags de incertidumbre/calor extremo para análisis sensible |
 | 2026-12-13 | Un solo `README.md` general; subcarpetas usan `notas.md` | Evitar READMEs duplicados y contenido mezclado (`data/README.md` tenía secciones repetidas) | `data/README.md` → `data/notas.md` (desviación de la guía de la Act.1, que lo exigía con ese nombre, anotada aquí) y `data/silver/README.md` → `data/silver/notas.md` |
+| 2026-12-17 | Simplificar la documentación | Reducir solapamientos entre README, checklist y notas de datos | README como entrada y registro de decisiones; `specs_TODO.md` para pendientes; detalle de datos en `data/notas.md`; se elimina la nota redundante de `data/silver/` |
 
 ## Estructura del repositorio
 
 ```text
 .
 ├── README.md                       # Este archivo: decisiones y enlaces
-├── specs_TODO.md                   # Hitos, reparto y checklist
+├── specs_TODO.md                   # Pendientes y estado actual
 ├── requirements.txt                # Librerías (numpy, pandas, rasterio, matplotlib, Jupyter)
 ├── src/                            # Pipeline (config + carga + diagnóstico + limpieza + silver)
 ├── notebooks/
@@ -116,8 +90,8 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 │   │   ├── <scene_id>/             # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
 │   │   └── raw_manifest.csv        # Tamaño y SHA-256 de los 12 ficheros (sí se versiona)
 │   └── silver/                     # Salida limpia (CSV, GeoTIFFs, GeoJSON)
-│       └── notas.md                # Significado de `motivo_descarte` y salidas
 ├── docs/
+│   ├── fichas_fuentes_islas_de_calor.md
 │   └── entregas/
 │       ├── 00_ideas.md             # Actividad 0
 │       └── 01_python.md            # Entrega de la Actividad 1
@@ -145,19 +119,6 @@ jupyter notebook notebooks/01_eda_lst_sevilla.ipynb
 ```
 
 Las rutas a los datos se configuran con la variable de entorno `UHI_DATA_RAW` (o con rutas relativas); no hay rutas absolutas de ningún ordenador. El pipeline genera `data/silver/` (CSV, GeoTIFFs limpios y GeoJSON del AOI).
-
-## Roadmap
-
-- [ ] Recibir feedback sobre las 3 ideas
-- [x] Elegir la idea candidata para la Actividad 1 (UHI en Sevilla, LST Landsat)
-- [ ] Cerrar el alcance del MVP (la selección actual es provisional)
-- [x] Preparar la estructura y el entorno del repositorio
-- [x] Verificar y ampliar las fuentes de datos (`QA_PIXEL`, `MTL`)
-- [x] Cargar las 3 escenas y convertir TIFF→tabla (`notebooks/tiff_a_dataframe.ipynb`, 219.474 filas)
-- [x] Primer análisis exploratorio de datos (`notebooks/01_eda_lst_sevilla.ipynb`)
-- [x] Pipeline de limpieza reproducible y capa silver (`src/pipeline.py`, `data/silver/`)
-- [ ] Primer prototipo del MVP
-- [ ] Definir el objetivo numérico del criterio de éxito
 
 ## Licencia
 
