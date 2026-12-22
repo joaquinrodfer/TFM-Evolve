@@ -27,7 +27,7 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 | Landsat 8 C2 L2 (USGS) | `<scene_id>/` | 3 escenas × 4 ficheros (12) | Temperatura superficial (LST) | 01/12/2026 |
 | Límite municipal (CNIG) | `cnig/` | Capa de recintos municipales y documentación | Recorte del AOI de Sevilla | 06/12/2026 |
 | Tree Cover Density (Copernicus) | `tcd/` | Tesela E29N17 de 2024 (zip) | Cobertura de arbolado | 06/12/2026 |
-| Renta y población por sección (INE) | `ine/` | 2 CSV y seccionado de 2024 (zip) | Vulnerabilidad de la población | 06/12/2026 |
+| Renta y población por sección (INE) | `ine/` | 2 CSV Atlas 31205/31213 (periodos 2015-2024; 2025 no publicado en estas tablas) + seccionado cartográfico 2023, 2024 y 2025 (zip) | Vulnerabilidad de la población (alineación anual 2023-2025) | 22/12/2026 |
 | AEMET OpenData | `aemet/` | Estaciones y datos diarios de julio 2023-2025 (8 JSON) | Temperatura del aire | 10/12/2026 |
 
 El resto de fuentes propuestas, de ampliación o descartadas, no se han probado;
@@ -64,8 +64,8 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 - **INE:** tablas [31205](https://www.ine.es/jaxiT3/Tabla.htm?t=31205&L=0)
   (renta) y [31213](https://www.ine.es/jaxiT3/Tabla.htm?t=31213&L=0)
   (demográficos) del Atlas de distribución de renta de los hogares, provincia de
-  Sevilla, con todos los indicadores, en CSV; y `seccionado_2024.zip` de
-  [Cartografía secciones censales](https://www.ine.es/dyngs/DAB/index.htm?cid=1389).
+  Sevilla, con todos los indicadores, en CSV (descarga directa `.../jaxiT3/files/t/es/csv_bdsc/<id>.csv`; cubren 2015-2024, 2025 aún no publicado en estas tablas); y cartografía censal `seccionado_2023.zip`, `seccionado_2024.zip`, `seccionado_2025.zip` de
+  [Cartografía secciones censales](https://www.ine.es/dyngs/DAB/index.htm?cid=1389). Alineación: anual 2023-2025 (no diaria).
 - **AEMET:** pedir una clave gratuita en
   [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/altaUsuario),
   guardarla en un fichero `.env` en la raíz del repo (`AEMET_API_KEY=...`) y
