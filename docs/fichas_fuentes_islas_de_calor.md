@@ -110,7 +110,7 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 9. Reflectancia y NDVI (Sentinel-2 L2A)
 
-- **Origen y acceso.** [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/); descarga o API STAC, bandas de 10, 20 y 60 m. Acceso: no probado.
+- **Origen y acceso.** [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/); bandas de 10, 20 y 60 m. Descarga manual única desde el [Copernicus Browser](https://browser.dataspace.copernicus.eu/) (sesión web, sin credenciales en `.env`), mejor pasada limpia de cada julio sobre `T30STG`: 2023 `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE` (0,004409 % nubes), 2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE` (0,003543 %), 2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE` (0,002004 %). Los ZIP se guardan sin descomprimir en `data/raw/sentinel2/` y se importan y verifican con `src/descarga_sentinel2.py --importar <zip>`. Acceso: cuenta gratuita CDSE confirmada el 25/12/2026; descarga pendiente.
 - **Condiciones de uso.** Libre, completo y abierto bajo el [aviso legal Sentinel](https://dataspace.copernicus.eu/node/10). Cita: "Contains modified Copernicus Sentinel data [año]". Por verificar la versión vigente.
 - **Protección y privacidad.** Sin datos personales.
 - **Frecuencia y cobertura.** Revisita de ~5 días; global; desde 2015.
