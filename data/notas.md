@@ -9,10 +9,14 @@ de cada fuente están en [`docs/fichas_fuentes_islas_de_calor.md`](../docs/ficha
 
 - `raw/`: ficheros originales, sin transformar, uno por fuente. **No se suben** a
   GitHub (solo se versiona `raw/raw_manifest.csv`).
-  - Landsat: `raw/<scene_id>/` (sin subcarpeta `landsat/`).
-  - Resto de fuentes: `raw/<fuente>/` (`cnig/`, `tcd/`, `ine/`, `aemet/`).
+  - Landsat: `raw/lst-landsat/<scene_id>/` (o `raw/<scene_id>/` en ramas anteriores
+    al refactor por fuente).
+  - Resto de fuentes: `raw/<fuente>/` (`cnig/`, `catastro/`, `tcd/`, `ine/`,
+    `aemet/`, `sentinel2/`). AEMET añade `raw/aemet/<YYYYMMDD>/` para los tres días
+    alineados con Landsat.
 - `raw/raw_manifest.csv`: inventario del raw (ruta, tamaño y SHA-256). **Sí se
-  versiona**. La columna `ruta` es relativa a `data/raw/`.
+  versiona**, pero **solo en la rama de cada fuente**: no es documento común. La
+  columna `ruta` es relativa a `data/raw/`.
 - `silver/`: salida limpia generada por el pipeline (CSV principal, GeoTIFF
   limpio por escena y GeoJSON del AOI). El Parquet es opcional y no se incluye.
 - `notas.md`: este archivo.
@@ -22,18 +26,20 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 
 ## 2. Fuentes con muestra real
 
-| Fuente | Carpeta en `raw/` | Qué hay | Para qué sirve | Acceso |
+| Fuente | Carpeta en `raw/` | Qué hay | Alineación con 04/07/2023 · 22/07/2024 · 09/07/2025 | Acceso |
 |---|---|---|---|---|
-| Landsat 8 C2 L2 (USGS) | `<scene_id>/` | 3 escenas × 4 ficheros (12) | Temperatura superficial (LST) | 01/12/2026 |
-| Límite municipal (CNIG) | `cnig/` | Capa de recintos municipales y documentación | Recorte del AOI de Sevilla | 06/12/2026 |
-| Tree Cover Density (Copernicus) | `tcd/` | Tesela E29N17 de 2024 (zip) | Cobertura de arbolado | 06/12/2026 |
-| Renta y población por sección (INE) | `ine/` | 2 CSV y seccionado de 2024 (zip) | Vulnerabilidad de la población | 06/12/2026 |
-| AEMET OpenData | `aemet/` | Estaciones y datos diarios de julio 2023-2025 (8 JSON) | Temperatura del aire | 10/12/2026 |
+| Landsat 8 C2 L2 (USGS) | `lst-landsat/<scene_id>/` | 3 escenas × 4 ficheros (12) | **Exacta** (3 días objetivo) | 01/12/2026 |
+| AEMET OpenData | `aemet/`, `aemet/<YYYYMMDD>/` | 8 JSON mensuales + 3 días exactos (estaciones `5783`, `5790Y`) | **Exacta** (3 días objetivo) | 10/12/2026; alineación 25/12/2026 |
+| Edificios (Catastro INSPIRE) | `catastro/` | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf` | Vigente `21/08/2026` (época más cercana, sin históricos 23–25) | 25/12/2026, sin login |
+| Límite municipal (CNIG) | `cnig/` | 7 ficheros: Shapefile ETRS89 + documentación | Versión actual `26/11/2026` (época más cercana; históricos 2023/2024 pendientes) | 25/12/2026, reCAPTCHA manual |
+| Tree Cover Density (Copernicus) | `tcd/` | Tesela `E29N17` R10m de 2024 (zip); 2023 pendiente | Anual 2023 + 2024; **no existe 2025** | 06/12/2026 (2024); 2023 localizable en CDSE |
+| Renta y población por sección (INE) | `ine/` | 2 CSV + seccionados `2023`, `2024`, `2025` | Anual 2023/2024/2025 (CSV solo hasta 2024) | 06/12/2026; ampliación 25/12/2026 |
+| Sentinel-2 L2A (Copernicus) | `sentinel2/` | Pendiente de descarga única | **Mejor pasada de cada julio** (misma tesela `T30STG` para NDVI y albedo) | 25/12/2026, cuenta CDSE gratuita |
 
-El resto de fuentes propuestas, de ampliación o descartadas, no se han probado;
-ver sus fichas. Las tres escenas Landsat son Landsat 8 y no tienen relleno ni
-nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
-37,35 a 37,42; no es el límite municipal).
+El resto de fuentes propuestas, de ampliación o descartadas (Imperviousness CLMS,
+Urban Atlas EU Login), no se han descargado; ver sus fichas. Las tres escenas
+Landsat son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre la
+caja de Sevilla (lon -6,03 a -5,94; lat 37,35 a 37,42; no es el límite municipal).
 
 ## 3. Cómo obtener el raw
 
@@ -42,9 +48,9 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 1. Descargar `raw_sevilla_2026-12-10.zip` (unos 500 MB) desde Drive:
    **[enlace pendiente de añadir tras subir el zip]**.
 2. **Extraerlo dentro de `data/raw/`**, de forma que aparezcan directamente las
-   carpetas de cada fuente (`<scene_id>/`, `cnig/`, `ine/`, `tcd/`, `aemet/`),
-   sin carpeta intermedia.
-3. Verificar con el manifest (sección 4).
+   carpetas de cada fuente (`lst-landsat/`, `cnig/`, `catastro/`, `ine/`, `tcd/`,
+   `aemet/`, con `aemet/<YYYYMMDD>/` para los días alineados), sin carpeta intermedia.
+3. Verificar con el manifest de la rama correspondiente (sección 4).
 
 ### Opción B — descarga manual de cada fuente
 
@@ -52,28 +58,53 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
   gratuita), dataset `Landsat 8-9 OLI/TIRS C2 L2`, WRS Path `202` y Row `34`,
   julio de 2023, 2024 y 2025. En las opciones de descarga: *Level-2 Surface
   Temperature Bands*, *Select Files*, y marcar `ST_B10.TIF`, `ST_QA.TIF`,
-  `QA_PIXEL.TIF` y `MTL.txt`. Guardar sin renombrar en `data/raw/<scene_id>/`.
-- **CNIG:** en el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos),
-  descargar el Shapefile "Límites y Unidades Administrativas Actuales" (157 MB).
-  Solo se usa la capa `recintos_municipales_inspire_peninbal_etrs89`; el resto del
-  paquete (líneas límite, Canarias, Ceuta y Melilla) no se usa.
+  `QA_PIXEL.TIF` y `MTL.txt`. Guardar sin renombrar en `data/raw/lst-landsat/<scene_id>/`.
+- **CNIG:** en el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos)
+  hay reCAPTCHA en la descarga (`sec=9000029`, versión actual Shapefile de
+  158,83 MB del 26/11/2026; históricos 2023/2024 solo GeoPackage `sec=12969663`
+  y `sec=12969664`). Descargar manualmente y ejecutar
+  `python src/descarga_cnig.py --extraer <zip>` para extraer conservando la
+  estructura y verificar los 7 hashes. Solo se usa la capa
+  `recintos_municipales_inspire_peninbal_etrs89`; el resto del paquete no se usa.
+- **Catastro:** ATOM público sin login
+  (`https://www.catastro.hacienda.gob.es/INSPIRE/buildings/41/ES.SDGC.bu.atom.xml`,
+  municipio `41900-SEVILLA`, actualizado `21/08/2026`). Script en la rama
+  `feat/fuente-catastro-edificios`: `python src/descarga_catastro.py`
+  ([código](../src/descarga_catastro.py)); descarga `A.ES.SDGC.BU.41900.zip` y
+  `Licencia.pdf` sin sobrescribir y verifica hashes.
 - **TCD:** en el [Copernicus Browser](https://browser.dataspace.copernicus.eu/)
-  (cuenta gratuita de Copernicus Data Space), capa "TCD 10m Yearly", buscar
-  productos sobre Sevilla y descargar la tesela
-  `CLMS_HRLVLCC_TCD_S2024_R10m_E29N17_03035_V01_R00` (la que contiene Sevilla).
+  (cuenta gratuita de Copernicus Data Space), capa "TCD 10m Yearly", tesela
+  `E29N17` R10m: `CLMS_HRLVLCC_TCD_S2024_R10m_E29N17_03035_V01_R00` (ya en el
+  manifest base) y `CLMS_HRLVLCC_TCD_S2023_R10m_E29N17_03035_V01_R00` (id OData
+  `005100f2-e52a-428d-80e3-c4df91c910c6`). No hay edición 2025.
+- **Sentinel-2 L2A (NDVI y albedo):** en [CDSE](https://browser.dataspace.copernicus.eu/)
+  descargar **una sola vez** la mejor pasada de cada julio sobre la tesela
+  `T30STG` (Sevilla), sin guardar credenciales en `.env`:
+  2023 `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE`
+  (cloudCover 0,004409 %, id `25cd0cc5-ee22-4913-9b6e-a005b43b788c`);
+  2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE`
+  (0,003543 %, id `00e2fc87-194f-4460-b2cc-708b32bacbeb`; alternativa del mismo
+  día que LST: `S2A_MSIL2A_20240704T110621_...`, 0,003971 %);
+  2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE`
+  (0,002004 %, id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e`). Los SAFE se guardan
+  en `data/raw/sentinel2/` y comparten raw entre las ramas de NDVI y albedo.
 - **INE:** tablas [31205](https://www.ine.es/jaxiT3/Tabla.htm?t=31205&L=0)
   (renta) y [31213](https://www.ine.es/jaxiT3/Tabla.htm?t=31213&L=0)
   (demográficos) del Atlas de distribución de renta de los hogares, provincia de
-  Sevilla, con todos los indicadores, en CSV; y `seccionado_2024.zip` de
+  Sevilla, en CSV (2015–2024); y `seccionado_2023.zip`, `seccionado_2024.zip`,
+  `seccionado_2025.zip` de
   [Cartografía secciones censales](https://www.ine.es/dyngs/DAB/index.htm?cid=1389).
 - **AEMET:** pedir una clave gratuita en
   [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/altaUsuario),
   guardarla en un fichero `.env` en la raíz del repo (`AEMET_API_KEY=...`) y
-  ejecutar `python src/descarga_aemet.py` ([código](../src/descarga_aemet.py)).
-  Descarga el inventario de estaciones y los datos diarios de julio de 2023, 2024
-  y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
+  ejecutar `python -m src.aemet.download` (o `python src/descarga_aemet.py` según
+  la rama). Además de los 8 JSON mensuales, en `raw/aemet/<YYYYMMDD>/` están los
+  días exactos `20230704`, `20240722` y `20250709` (estaciones `5783` y `5790Y`).
 
-Los zips de TCD y del seccionado del INE se guardan **sin descomprimir**.
+Los zips de TCD, INE y Catastro y los `.SAFE` de Sentinel-2 se guardan **sin
+descomprimir**. Ningún script de descarga de CDSE guarda usuario/contraseña: la
+descarga de TCD y Sentinel-2 se hace una sola vez desde el navegador y se coloca
+el fichero en `data/raw/`.
 
 Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce
 **73.158 píxeles**, es decir **≈219.474 filas** en la tabla combinada.
@@ -134,13 +165,29 @@ las 11:02 UTC (13:02 hora oficial).
 
 Un registro = un municipio (polígono), en ETRS89 (EPSG:4258). Campos clave:
 `NATCODE` y `NAMEUNIT`. Sevilla: `NATCODE` = 34014141091. Hay que reproyectarlo
-al CRS del ráster.
+al CRS del ráster. La versión descargada es el Shapefile actual (158,83 MB,
+26/11/2026): 7 ficheros verificados en
+`raw/cnig/SHP_ETRS89/recintos_municipales_inspire_peninbal_etrs89/`, más
+`Leeme BDDAE.pdf` y `20190208MetadatosDivisionesAdministrativas.xml`. Los
+históricos 2023/2024 solo están disponibles en GeoPackage y quedan pendientes.
+
+### Edificios (Catastro INSPIRE)
+
+`A.ES.SDGC.BU.41900.zip` contiene GML 2D en EPSG:25830 (`building.gml`,
+`buildingpart.gml`, `otherconstruction.gml` y metadatos `dateStamp 2026-08-21`),
+sin altura ni uso/plantas. Campos observados: `beginLifespanVersion`,
+`conditionOfConstruction`, `dateOfConstruction`, `externalReference` e
+`inspireId`. No incluye titulares. `Licencia.pdf` se conserva como referencia
+(uso de información transformada permitido; se prohíbe difusión pública por
+internet del original).
 
 ### Tree Cover Density (Copernicus)
 
 Un registro = un píxel de 10 m (rejilla de 10.000 x 10.000 píxeles), una banda
 `uint8` con el porcentaje de cobertura de copa (0 a 100; 0 = sin arbolado). CRS
 EPSG:3035, que hay que reproyectar y agregar a 30 m para combinarlo con Landsat.
+Tesela `E29N17`: 2024 ya descargado (46.271.739 bytes), 2023 localizable en CDSE,
+2025 no existe.
 
 ### Renta y población por sección (INE)
 
@@ -149,14 +196,18 @@ distrito o sección), indicador y periodo (2015 a 2024), con separador `;`,
 decimal con coma y miles con punto. La sección se identifica con `CUSEC` (10
 dígitos) en la cartografía y con el código al inicio del texto en los CSV. Hay
 valores ausentes (vacíos o con ".") por aclarar. El seccionado de 2024 (ETRS89
-UTM 30N) tiene 521 secciones en Sevilla frente a las 542 de los CSV.
+UTM 30N) tiene 521 secciones en Sevilla frente a las 542 de los CSV; se añadieron
+los seccionados de 2023 y 2025 (la cartografía de 2025 publicada en 2026, sin CSV
+de ese año aún).
 
 ### Temperatura del aire (AEMET)
 
 Un registro = un día en una estación (`indicativo`, `fecha`). Variables clave:
 `tmed`, `tmin`, `tmax` (°C) y `hrMedia` (%). Los JSON están en ISO-8859-15 y los
 valores son texto con coma decimal. Estaciones más cercanas a la ciudad: `5783`
-(aeropuerto) y `5790Y` (Tablada).
+(aeropuerto) y `5790Y` (Tablada). Además de los 8 JSON mensuales de julio
+2023–2025, en `raw/aemet/<YYYYMMDD>/` se extrajeron sin transformar las filas de
+los días exactos de Landsat (`20230704`, `20240722`, `20250709`).
 
 ## 6. Cómo generar la salida (silver)
 
@@ -191,7 +242,9 @@ inspección.
 - `data/raw/*`: cientos de MB. Solo se versiona el manifest.
 - `*_urls.tsv`: URLs firmadas caducadas y posibles tokens.
 - `.env`, claves de API y credenciales: secretos (por ejemplo, la clave de AEMET,
-  que se guarda en `.env`).
+  que se guarda en `.env`). **No se crea `.env` ni se guardan credenciales de
+  Copernicus Data Space**: los productos de CDSE se descargan una sola vez desde
+  el navegador y se colocan en local.
 - Temporales (`*.tmp`, `*.bak`).
 
 ## 8. Limitaciones
@@ -200,10 +253,21 @@ inspección.
   (11:02 UTC, 13:02 hora oficial peninsular en las tres escenas); revisita
   limitada y nubosidad; resolución térmica efectiva ~100 m, entregada/remuestreada
   a 30 m por USGS en C2 L2; solo tres días sueltos de julio y una ciudad.
-- **Límite municipal:** la geometría tiene una incertidumbre de unos 40 m.
-- **TCD:** una sola tesela y un solo año (2024); resolución de 10 m distinta de la
-  de Landsat.
+- **Límite municipal (CNIG):** geometría con ~40 m de incertidumbre, ETRS89
+  (EPSG:4258) sin fecha de observación explícita; la versión actual es
+  26/11/2026 (los históricos 2023/2024 solo existen en GeoPackage y están
+  pendientes de descarga manual con reCAPTCHA). El AOI usado hoy es una caja
+  lon/lat, no el límite municipal.
+- **Edificios (Catastro):** única versión vigente (21/08/2026), sin series
+  2023–2025, sin altura ni uso/plantas, solo 2D; licencia restringe la difusión
+  pública del original.
+- **TCD:** tesela `E29N17` anual; 2024 descargado y 2023 disponible, **sin edición
+  2025**; resolución de 10 m distinta de la de Landsat (EPSG:3035).
+- **Sentinel-2 (NDVI/albedo):** la alineación es por **mejor pasada de cada julio**
+  (no por el día exacto de Landsat, salvo coincidencia); la descarga se hace una
+  sola vez con sesión web de CDSE, sin credenciales versionadas.
 - **INE:** el seccionado de 2024 no incluye 21 de las 542 secciones de Sevilla que
-  aparecen en los CSV.
+  aparecen en los CSV; los CSV llegan hasta 2024 y el seccionado de 2025 no tiene
+  CSV de renta correspondiente; UTM 30N frente a UTM 29N de la LST.
 - **AEMET:** datos diarios y puntuales, que no coinciden con la hora de paso de
   Landsat; julio de 2024 está incompleto en algunas estaciones.
