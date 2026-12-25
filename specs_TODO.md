@@ -138,3 +138,35 @@
 ## Dependencias
 
 `Hito 0 → Hito 1 → Hito 2 → Hito 3 → Hito 4 → Hito 5 → Hito 6`. El Hito 4 puede empezar en paralelo con el 3 una vez exista `src/pipeline.py` con `cargar_escena` y `construir_tabla`.
+
+---
+
+## Actividad 2 — Alineación de fuentes con las 3 fechas de referencia
+
+**Referencia:** 04/07/2023 · 22/07/2024 · 09/07/2025 (LST Landsat y AEMET).
+
+**Reglas de trabajo acordadas:**
+
+1. Si la fuente no tiene esos días exactos, coger la **época más cercana** y documentar la desviación en `data/notas.md` y en la ficha de la fuente.
+2. Sentinel-2 (NDVI y albedo): **mejor pasada limpia de cada julio** sobre `T30STG`, descargada una sola vez y compartida por ambas ramas.
+3. Cada `src/descarga_<fuente>.py`, su raw local y su `data/raw/raw_manifest.csv` viven **solo en la rama `feat/fuente-*` correspondiente**.
+4. `README.md`, `specs_TODO.md` y `data/notas.md` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
+5. **No se mergea** ninguna rama hasta tener todas las fuentes; se trabaja desde `origin/DEV` sin push salvo instrucción.
+6. **Sin credenciales en el repo**: no se crea `.env` con usuario/contraseña de CDSE; la descarga de TCD y Sentinel-2 se hace una vez desde el navegador y se coloca el fichero en `data/raw/`.
+
+**Checklist por fuente:**
+
+| Rama | Alineación | Verificación | Estado |
+|---|---|---|---|
+| `feat/fuente-lst-landsat` | 3 días exactos | 12 ficheros en `raw/lst-landsat/`; silver 212.798 filas válidas | ✅ |
+| `feat/fuente-aemet` | 3 días exactos (`5783`, `5790Y`) | 8 JSON + 3 días en `raw/aemet/<YYYYMMDD>/`; hashes en manifest | ✅ (`9349bf9`) |
+| `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `seccionado_{2023,2024,2025}.zip` + 2 CSV; hashes en manifest | ✅ (`789e1f6`) |
+| `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | `python src/descarga_cnig.py` → 7/7 `OK` frente al manifest | ✅ (`3aa8557`, `b85317b`) |
+| `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `python src/descarga_catastro.py` → ZIP + Licencia `OK` (2/2) | ✅ (`5b42d59`) |
+| `feat/fuente-tcd-copernicus` | 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2023 `OK`; 2024 `FALLA` (zip no en local) | 🔄 (`9ad4dc8`) |
+| `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/` | 🔄 |
+| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/` | 🔄 |
+| `feat/fuente-imperviousness-copernicus` | 2018 + cambios (sin 23–25) | Pausa de registro CLMS | ⬜ |
+| `feat/fuente-urban-atlas` | Edición más cercana por confirmar | Pausa de EU Login | ⬜ |
+
+**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md` y `data/notas.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
