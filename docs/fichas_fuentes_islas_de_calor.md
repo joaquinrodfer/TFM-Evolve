@@ -13,7 +13,7 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 | 5 | AEMET OpenData | Temperatura del aire | Sí (descargado, sin procesar) | Confirmado (10/12/2026) |
 | 6 | Imperviousness Density (Copernicus) | Sellado del suelo | No | No probado (ampliación) |
 | 7 | Urban Atlas (Copernicus) | Uso del suelo | No | No probado (ampliación) |
-| 8 | Catastro INSPIRE | Edificios | No | No probado (ampliación) |
+| 8 | Catastro INSPIRE | Edificios | Sí (descargado, sin procesar) | Confirmado (25/12/2026, sin login) |
 | 9 | Sentinel-2 L2A | NDVI | No | No probado (ampliación) |
 | 10 | Albedo derivado de Sentinel-2 | Reflectividad de superficies | No | No probado (ampliación) |
 | 11 | MODIS MOD11A1/MYD11A1 | LST a 1 km | No | No probado (descartada) |
@@ -102,11 +102,11 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 8. Edificios (Catastro INSPIRE)
 
-- **Origen y acceso.** [Servicios INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html): Parcela, Direcciones y Edificios por WFS y ATOM por municipios. Acceso: no probado.
-- **Condiciones de uso.** [Licencia de descarga](https://www.catastro.hacienda.gob.es/pdf/ovc/licdescargaES.pdf): se autoriza el uso, incluido el comercial, de la información **transformada**; **no** el uso público ni la difusión por internet de la información original. Hay que citar a la Dirección General del Catastro y la fecha de acceso. En el repo solo irían valores derivados. Por leer el `Licencia.pdf` propio de INSPIRE.
+- **Origen y acceso.** [Servicios INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html): Parcela, Direcciones y Edificios por WFS y ATOM por municipios, **sin login**. Fecha de acceso: 25/12/2026. El feed ATOM provincial `https://www.catastro.hacienda.gob.es/INSPIRE/buildings/41/ES.SDGC.bu.atom_41.xml` tiene 106 municipios; el de la ciudad de Sevilla es `41900-SEVILLA` (código catastral, distinto del INE 41091), con enlace a `A.ES.SDGC.BU.41900.zip` (35.431.544 bytes, SHA-256 en `raw_manifest.csv`), actualizado el **21/08/2026**, la época más cercana disponible a las tres escenas. Descarga reproducible en [`src/descarga_catastro.py`](../src/descarga_catastro.py).
+- **Condiciones de uso.** [Licencia de descarga](https://www.catastro.hacienda.gob.es/pdf/ovc/licdescargaES.pdf): se autoriza el uso, incluido el comercial, de la información **transformada**; **no** el uso público ni la difusión por internet de la información original. Hay que citar a la Dirección General del Catastro y la fecha de acceso. El `Licencia.pdf` del portal INSPIRE se conserva en `data/raw/catastro/Licencia.pdf` para referencia; en el repo solo deben ir valores derivados, nunca el GML original.
 - **Protección y privacidad.** La capa de edificios no incluye titulares; no se descargan capas con titulares.
-- **Frecuencia y cobertura.** Actualización dos veces al año.
-- **Granularidad y variables.** Fila = un edificio (polígono); identificador: referencia catastral. Altura y uso por confirmar.
+- **Frecuencia y cobertura.** Actualización dos veces al año; el ZIP de edificios de Sevilla contiene `building.gml`, `buildingpart.gml`, `otherconstruction.gml` y el metadata `A.ES.SDGC.BU.MD.41900.xml` (`dateStamp` 2026-08-21). No hay una versión fechada para 2023, 2024 o 2025: solo la versión vigente y la fecha de construcción/beginLifespanVersion de cada edificio.
+- **Granularidad y variables.** Fila = un edificio (polígono, 2D); identificador: referencia catastral (`bu-core2d:externalReference`). El GML incluye `conditionOfConstruction`, `dateOfConstruction`, `beginLifespanVersion` y geometría en **EPSG:25830** (UTM 30N, reproyectar a 29N), pero **no incluye altura ni uso del edificio** (verificado en `building.gml` y `buildingpart.gml`), por lo que no sirve por sí solo para estimar sombra o volumen construido.
 
 ## 9. Reflectancia y NDVI (Sentinel-2 L2A)
 

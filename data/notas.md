@@ -29,8 +29,9 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 | Tree Cover Density (Copernicus) | `tcd/` | Tesela E29N17 de 2024 (zip) | Cobertura de arbolado | 06/12/2026 |
 | Renta y población por sección (INE) | `ine/` | 2 CSV y seccionado de 2024 (zip) | Vulnerabilidad de la población | 06/12/2026 |
 | AEMET OpenData | `aemet/` | Estaciones y datos diarios de julio 2023-2025 (8 JSON) | Temperatura del aire | 10/12/2026 |
+| Edificios (Catastro INSPIRE) | `catastro/` | `A.ES.SDGC.BU.41900.zip` (versión 21/08/2026) y `Licencia.pdf` | Huella de edificios (sin altura ni uso) | 25/12/2026 |
 
-El resto de fuentes propuestas, de ampliación o descartadas, no se han probado;
+El resto de fuentes propuestas o descartadas no se han probado;
 ver sus fichas. Las tres escenas Landsat son Landsat 8 y no tienen relleno ni
 nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
 37,35 a 37,42; no es el límite municipal).
@@ -71,9 +72,13 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
   guardarla en un fichero `.env` en la raíz del repo (`AEMET_API_KEY=...`) y
   ejecutar `python src/descarga_aemet.py` ([código](../src/descarga_aemet.py)).
   Descarga el inventario de estaciones y los datos diarios de julio de 2023, 2024
-  y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
+   y 2025 de la provincia de Sevilla; no sobrescribe lo ya descargado.
+- **Catastro:** `python src/descarga_catastro.py` consulta el feed ATOM de
+   edificios de la provincia de Sevilla, localiza `41900-SEVILLA` y descarga el
+   ZIP (versión vigente, sin login) junto con `Licencia.pdf`. No se descomprime
+   ni se publica el GML original: solo se pueden difundir valores derivados.
 
-Los zips de TCD y del seccionado del INE se guardan **sin descomprimir**.
+Los zips de TCD, Catastro y del seccionado del INE se guardan **sin descomprimir**.
 
 Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce
 **73.158 píxeles**, es decir **≈219.474 filas** en la tabla combinada.
@@ -207,3 +212,6 @@ inspección.
   aparecen en los CSV.
 - **AEMET:** datos diarios y puntuales, que no coinciden con la hora de paso de
   Landsat; julio de 2024 está incompleto en algunas estaciones.
+- **Catastro:** solo la versión vigente (21/08/2026), sin series 2023-2025 ni
+  pasadas diarias; geometría 2D en EPSG:25830 sin altura ni uso; la licencia
+  prohíbe difundir el original por internet, solo se pueden publicar derivados.
