@@ -115,13 +115,23 @@ Referencia temporal: **04/07/2023 · 22/07/2024 · 09/07/2025** (LST/AEMET). No 
 | `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `raw/ine/seccionado_{2023,2024,2025}.zip` + CSV | ✅ descargado (`789e1f6`) |
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | 7 ficheros `raw/cnig/`, `src/descarga_cnig.py` | ✅ verificado 7/7 (`b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf`, `src/descarga_catastro.py` | ✅ verificado 2/2 (`5b42d59`) |
-| `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | 2024 en manifest base; 2023 localizable en CDSE | 🔄 pendiente descarga 2023 |
+| `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2/2 `OK` (`3479702`) | ✅ descargado y verificado |
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo | 🔄 pendiente descarga única |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/` | 🔄 pendiente descarga única |
 | `feat/fuente-imperviousness-copernicus` | Edición 2018 + cambios (sin 23–25) | Registro CLMS requerido | ⬜ pendiente de pausa/login |
 | `feat/fuente-urban-atlas` | Edición más cercana por confirmar | EU Login requerido | ⬜ pendiente de pausa/login |
 
 Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
+
+### Pendiente para terminar la alineación (continuar mañana)
+
+1. **No queda TCD 2025**: verificado en OData el 25/12/2026 (`CLMS_HRLVLCC_TCD_S2025*` → 0 productos); la serie anual termina en 2024 y se documenta 2024 como época más cercana para el verano de 2025. TCD está **cerrado** (2023 + 2024, 2/2 `OK`).
+2. **Sentinel-2 L2A (`feat/fuente-sentinel2-ndvi`, `feat/fuente-albedo-sentinel2`)**: descargar **una sola vez** desde https://browser.dataspace.copernicus.eu/ los 3 ZIP de mejor pasada de cada julio sobre `T30STG` (nombres e IDs exactos en [`data/notas.md`](./data/notas.md) §3 y en el checklist de [`specs_TODO.md`](./specs_TODO.md)); importar y verificar en ambas ramas con `python src/descarga_sentinel2.py --importar <zip>` y actualizar las fichas 9 y 10.
+3. **Imperviousness (`feat/fuente-imperviousness-copernicus`)**: **pausa de registro CLMS**; encontrar la edición más cercana (2018 + capas de cambio 2015–2018 y 2018–2021; no hay 2023–2025), documentar la desviación, script propio y verificación de hashes.
+4. **Urban Atlas (`feat/fuente-urban-atlas`)**: **pausa de EU Login**; confirmar cobertura de Sevilla y edición más cercana (2012, 2018 o posterior), documentar, script propio y verificación de hashes.
+5. **Cierre de la Actividad 2**: re-sincronizar los 3 docs comunes en las 10 ramas, comprobar `git status` sin raw/`.env`/credenciales, y **solo entonces** plantear el merge a `DEV` si el grupo lo autoriza explícitamente (hoy no hay merge).
+
+Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarga_<fuente>.py` → actualizar `data/raw/raw_manifest.csv` y la ficha **solo en su rama** → re-sincronizar `README.md`, `specs_TODO.md` y `data/notas.md` en las 10 ramas → `git add` + commit + push de esa rama.
 
 ## Estructura del repositorio
 
