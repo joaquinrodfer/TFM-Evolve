@@ -163,7 +163,7 @@
 | `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `seccionado_{2023,2024,2025}.zip` + 2 CSV; hashes en manifest | ✅ (`789e1f6`) |
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | `python src/descarga_cnig.py` → 7/7 `OK` frente al manifest | ✅ (`3aa8557`, `b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `python src/descarga_catastro.py` → ZIP + Licencia `OK` (2/2) | ✅ (`5b42d59`) |
-| `feat/fuente-tcd-copernicus` | 2024 (ya en base) + 2023 (sin 2025) | Tesela `E29N17` R10m; hash 2023 pendiente | 🔄 |
+| `feat/fuente-tcd-copernicus` | 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2023 `OK`; 2024 `FALLA` (zip no en local) | 🔄 (`9ad4dc8`) |
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/` | 🔄 |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/` | 🔄 |
 | `feat/fuente-imperviousness-copernicus` | 2018 + cambios (sin 23–25) | Pausa de registro CLMS | ⬜ |
