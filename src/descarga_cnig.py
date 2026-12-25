@@ -70,20 +70,27 @@ def extraer(zip_path):
         raise SystemExit(f"No existe el ZIP: {zip_path}")
     DESTINO.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as z:
-        util = [n for n in z.namelist() if CAPA_UTIL in n and n.lower().endswith(EXTENSIONES)]
+        miembros = {
+            (n[len("SIGLIM_Publico_INSPIRE/"):] if n.startswith("SIGLIM_Publico_INSPIRE/") else n): n
+            for n in z.namelist()
+        }
+        util = [n for n in miembros if CAPA_UTIL in n and n.lower().endswith(EXTENSIONES)]
         doc = [
             n
-            for n in z.namelist()
+            for n in miembros
             if n.lower().endswith((".pdf", ".xml"))
             and Path(n).name in ("Leeme BDDAE.pdf", "20190208MetadatosDivisionesAdministrativas.xml")
         ]
         for nombre in util + doc:
-            destino = DESTINO / Path(nombre).name
+            destino = (DESTINO / nombre).resolve()
+            if not destino.is_relative_to(DESTINO.resolve()):
+                raise SystemExit(f"Ruta fuera del destino: {nombre}")
             if destino.exists():
-                print(f"ya existe: {destino.name}")
+                print(f"ya existe: {nombre}")
                 continue
-            destino.write_bytes(z.read(nombre))
-            print(f"extraido: {destino.name}")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_bytes(z.read(miembros[nombre]))
+            print(f"extraido: {nombre}")
     print("Comprueba los hashes con: python src/descarga_cnig.py")
 
 

@@ -206,7 +206,10 @@ inspección.
   (11:02 UTC, 13:02 hora oficial peninsular en las tres escenas); revisita
   limitada y nubosidad; resolución térmica efectiva ~100 m, entregada/remuestreada
   a 30 m por USGS en C2 L2; solo tres días sueltos de julio y una ciudad.
-- **Límite municipal:** la geometría tiene una incertidumbre de unos 40 m.
+- **Límite municipal:** la geometría tiene una incertidumbre de unos 40 m y no
+  representa una observación fechada: la muestra verificada es la versión actual
+  del 26/11/2026, mientras que las versiones históricas 2023 y 2024 (solo en
+  GeoPackage) quedan como alineación anual pendiente de descarga.
 - **TCD:** una sola tesela y un solo año (2024); resolución de 10 m distinta de la
   de Landsat.
 - **INE:** el seccionado de 2024 no incluye 21 de las 542 secciones de Sevilla que
