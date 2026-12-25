@@ -23,7 +23,7 @@
 | 3 escenas (04/07/2023, 22/07/2024, 09/07/2025), `LC08`, path/row `202034` | `201034` no cubre Sevilla (DN = 0); un día de julio por verano | 73.158 filas por escena, ≈219.474 en total con 8×8 km; ejecutable en minutos |
 | Descargar `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL.txt` para las 3 escenas | Máscara real de nubes y sombras, y escala oficial | 12 ficheros en local; `ST_QA` queda como control secundario |
 | Silver = CSV principal + Parquet opcional + GeoTIFF limpio por escena | CSV legible para el profesor; Parquet para SQL; GeoTIFF para QGIS | CSV < 50 MB; si se excede, reducir bbox o priorizar Parquet |
-| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/lst_landsat/config.py`, documentado en README y `data/notas.md` |
+| Recorte ~8×8 km en torno a Sevilla, UTM 29N (EPSG:32629) | Muestra manejable con contraste urbano/rural | `BBOX` en `src/config.py`, documentado en README y `data/notas.md` |
 | `data/notas.md` obligatorio para justificar las fuentes | La guía exige fichas con origen, licencia, privacidad, frecuencia/cobertura y granularidad/variables | Creado en el Hito 1; enlazado desde el README raíz y desde `01_python.md` |
 | ZIP con 12 ficheros compartido por Drive | 3 escenas × 4 capas (~335 MB) | Enlace en `data/notas.md`; `data/raw/raw_manifest.csv` con SHA-256 para garantizar que todos tienen los mismos bytes |
 | Agua (QA bit 7) excluida del UHI; nubes/sombra/cirro/fill descartados | El agua sesga el UHI; la máscara QA_PIXEL es la referencia oficial | `motivo_descarte` trazable; 6.675 filas agua + 1 cirro descartadas en la muestra |
@@ -68,8 +68,8 @@
 
 ## Hito 2 — Pipeline en `src/`
 
-- [x] `src/lst_landsat/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (`UHI_DATA_RAW`), constantes QA/rangos.
-- [x] `src/lst_landsat/pipeline.py` con funciones:
+- [x] `src/config.py`: `ESCENAS`, `BBOX`, rutas relativas configurables (`UHI_DATA_RAW`), constantes QA/rangos.
+- [x] `src/pipeline.py` con funciones:
   - [x] `cargar_escena(scene_id)` → arrays `ST_B10`, `ST_QA`, `QA_PIXEL` recortados con `rasterio.windows.from_bounds`, más `transform` y `crs`.
   - [x] `construir_tabla(...)` → DataFrame con `scene_id`, `fecha`, `sensor`, `fila`, `col`, `x`, `y`, `lst_dn`, `qa_dn`, `qa_pixel`, `lst_k/c`, `qa_k`.
   - [x] `diagnosticar(tabla)` → nulos, rangos, % nodata, % bits QA, duplicados; devuelve DataFrame de hallazgos.
@@ -80,7 +80,7 @@
 - [x] Sin rutas absolutas, sin credenciales, sin lógica duplicable en el notebook.
 - [x] `notebooks/tiff_a_dataframe.ipynb` refactorizado para importar `src/` (sin lógica de carga duplicada).
 
-**Aceptación:** `python -m src.lst_landsat.pipeline` corre de principio a fin y genera salidas en `data/silver/`.
+**Aceptación:** `python -m src.pipeline` corre de principio a fin y genera salidas en `data/silver/`.
 
 ## Hito 3 — Reglas de limpieza y validación
 
@@ -115,7 +115,7 @@
 
 ## Hito 6 — Cierre y entrega
 
-- [x] Ejecutar pipeline y notebook desde cero en un clon limpio (verificado: `python -m src.lst_landsat.pipeline` + ambos notebooks con `UHI_DATA_RAW` apuntando al raw local).
+- [x] Ejecutar pipeline y notebook desde cero en un clon limpio (verificado: `python -m src.pipeline` + ambos notebooks con `UHI_DATA_RAW` apuntando al raw local).
 - [x] Checklist: muestra real, acceso confirmado vs pendiente, licencia/privacidad, granularidad y frecuencia, limpieza justificada, comparación antes/después, instrucciones que funcionan (verificado; Drive restringido a integrantes del proyecto).
 - [x] Checking: no hay rutas `C:\Users\...`, credenciales, `.env` ni raw en el repo (verificado con `git grep`/`git ls-files`).
 - [x] Comprobar enlaces internos y externos (USGS/Landsat): internos OK (15/15); USGS/DOI verificados; enlace Drive restringido a integrantes.
@@ -137,4 +137,36 @@
 
 ## Dependencias
 
-`Hito 0 → Hito 1 → Hito 2 → Hito 3 → Hito 4 → Hito 5 → Hito 6`. El Hito 4 puede empezar en paralelo con el 3 una vez exista `src/lst_landsat/pipeline.py` con `cargar_escena` y `construir_tabla`.
+`Hito 0 → Hito 1 → Hito 2 → Hito 3 → Hito 4 → Hito 5 → Hito 6`. El Hito 4 puede empezar en paralelo con el 3 una vez exista `src/pipeline.py` con `cargar_escena` y `construir_tabla`.
+
+---
+
+## Actividad 2 — Alineación de fuentes con las 3 fechas de referencia
+
+**Referencia:** 04/07/2023 · 22/07/2024 · 09/07/2025 (LST Landsat y AEMET).
+
+**Reglas de trabajo acordadas:**
+
+1. Si la fuente no tiene esos días exactos, coger la **época más cercana** y documentar la desviación en `data/notas.md` y en la ficha de la fuente.
+2. Sentinel-2 (NDVI y albedo): **mejor pasada limpia de cada julio** sobre `T30STG`, descargada una sola vez y compartida por ambas ramas.
+3. Cada `src/descarga_<fuente>.py`, su raw local y su `data/raw/raw_manifest.csv` viven **solo en la rama `feat/fuente-*` correspondiente**.
+4. `README.md`, `specs_TODO.md` y `data/notas.md` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
+5. **No se mergea** ninguna rama hasta tener todas las fuentes; se trabaja desde `origin/DEV` sin push salvo instrucción.
+6. **Sin credenciales en el repo**: no se crea `.env` con usuario/contraseña de CDSE; la descarga de TCD y Sentinel-2 se hace una vez desde el navegador y se coloca el fichero en `data/raw/`.
+
+**Checklist por fuente:**
+
+| Rama | Alineación | Verificación | Estado |
+|---|---|---|---|
+| `feat/fuente-lst-landsat` | 3 días exactos | 12 ficheros en `raw/lst-landsat/`; silver 212.798 filas válidas | ✅ |
+| `feat/fuente-aemet` | 3 días exactos (`5783`, `5790Y`) | 8 JSON + 3 días en `raw/aemet/<YYYYMMDD>/`; hashes en manifest | ✅ (`9349bf9`) |
+| `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `seccionado_{2023,2024,2025}.zip` + 2 CSV; hashes en manifest | ✅ (`789e1f6`) |
+| `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | `python src/descarga_cnig.py` → 7/7 `OK` frente al manifest | ✅ (`3aa8557`, `b85317b`) |
+| `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `python src/descarga_catastro.py` → ZIP + Licencia `OK` (2/2) | ✅ (`5b42d59`) |
+| `feat/fuente-tcd-copernicus` | 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2023 `OK`; 2024 `FALLA` (zip no en local) | 🔄 (`9ad4dc8`) |
+| `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/` | 🔄 |
+| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/` | 🔄 |
+| `feat/fuente-imperviousness-copernicus` | 2018 + cambios (sin 23–25) | Pausa de registro CLMS | ⬜ |
+| `feat/fuente-urban-atlas` | Edición más cercana por confirmar | Pausa de EU Login | ⬜ |
+
+**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md` y `data/notas.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
