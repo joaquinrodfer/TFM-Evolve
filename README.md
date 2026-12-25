@@ -115,7 +115,7 @@ Referencia temporal: **04/07/2023 · 22/07/2024 · 09/07/2025** (LST/AEMET). No 
 | `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `raw/ine/seccionado_{2023,2024,2025}.zip` + CSV | ✅ descargado (`789e1f6`) |
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | 7 ficheros `raw/cnig/`, `src/descarga_cnig.py` | ✅ verificado 7/7 (`b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf`, `src/descarga_catastro.py` | ✅ verificado 2/2 (`5b42d59`) |
-| `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | 2023 verificado (`9ad4dc8`); 2024 en manifest, zip pendiente en local | 🔄 falta traer zip 2024 |
+| `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2/2 `OK` (`3479702`) | ✅ descargado y verificado |
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo | 🔄 pendiente descarga única |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/` | 🔄 pendiente descarga única |
 | `feat/fuente-imperviousness-copernicus` | Edición 2018 + cambios (sin 23–25) | Registro CLMS requerido | ⬜ pendiente de pausa/login |
