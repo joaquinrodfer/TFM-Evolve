@@ -123,6 +123,16 @@ Referencia temporal: **04/07/2023 · 22/07/2024 · 09/07/2025** (LST/AEMET). No 
 
 Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
 
+### Pendiente para terminar la alineación (continuar mañana)
+
+1. **No queda TCD 2025**: verificado en OData el 25/12/2026 (`CLMS_HRLVLCC_TCD_S2025*` → 0 productos); la serie anual termina en 2024 y se documenta 2024 como época más cercana para el verano de 2025. TCD está **cerrado** (2023 + 2024, 2/2 `OK`).
+2. **Sentinel-2 L2A (`feat/fuente-sentinel2-ndvi`, `feat/fuente-albedo-sentinel2`)**: descargar **una sola vez** desde https://browser.dataspace.copernicus.eu/ los 3 ZIP de mejor pasada de cada julio sobre `T30STG` (nombres e IDs exactos en [`data/notas.md`](./data/notas.md) §3 y en el checklist de [`specs_TODO.md`](./specs_TODO.md)); importar y verificar en ambas ramas con `python src/descarga_sentinel2.py --importar <zip>` y actualizar las fichas 9 y 10.
+3. **Imperviousness (`feat/fuente-imperviousness-copernicus`)**: **pausa de registro CLMS**; encontrar la edición más cercana (2018 + capas de cambio 2015–2018 y 2018–2021; no hay 2023–2025), documentar la desviación, script propio y verificación de hashes.
+4. **Urban Atlas (`feat/fuente-urban-atlas`)**: **pausa de EU Login**; confirmar cobertura de Sevilla y edición más cercana (2012, 2018 o posterior), documentar, script propio y verificación de hashes.
+5. **Cierre de la Actividad 2**: re-sincronizar los 3 docs comunes en las 10 ramas, comprobar `git status` sin raw/`.env`/credenciales, y **solo entonces** plantear el merge a `DEV` si el grupo lo autoriza explícitamente (hoy no hay merge).
+
+Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarga_<fuente>.py` → actualizar `data/raw/raw_manifest.csv` y la ficha **solo en su rama** → re-sincronizar `README.md`, `specs_TODO.md` y `data/notas.md` en las 10 ramas → `git add` + commit + push de esa rama.
+
 ## Estructura del repositorio
 
 ```text

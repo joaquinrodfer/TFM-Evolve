@@ -170,3 +170,17 @@
 | `feat/fuente-urban-atlas` | Edición más cercana por confirmar | Pausa de EU Login | ⬜ |
 
 **Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md` y `data/notas.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
+
+### Checklist de trabajo pendiente (para retomar mañana)
+
+Estado al cierre de la sesión del 25/12/2026: **6 de 10 fuentes descargadas y verificadas** (LST, AEMET, INE, CNIG, Catastro, TCD). **No queda TCD 2025**: consultado OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos (la serie termina en 2024, que se usa como época más cercana para 2025).
+
+- [ ] **Sentinel-2 L2A — 3 ZIP, descarga única sin credenciales en el repo** (`https://browser.dataspace.copernicus.eu/`, sesión web):
+  - [ ] 2023: `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE` · id `25cd0cc5-ee22-4913-9b6e-a005b43b788c` · 0,004409 % nubes.
+  - [ ] 2024: `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE` · id `00e2fc87-194f-4460-b2cc-708b32bacbeb` · 0,003543 % nubes.
+  - [ ] 2025: `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE` · id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e` · 0,002004 % nubes.
+  - [ ] En `feat/fuente-sentinel2-ndvi` y `feat/fuente-albedo-sentinel2`: `python src/descarga_sentinel2.py --importar <zip>` para cada uno → `Raw de Sentinel-2 completo y verificado frente al manifest.` (3/3 en cada rama), actualizar fichas 9 y 10, commit + push de ambas ramas.
+- [ ] **Imperviousness Density (`feat/fuente-imperviousness-copernicus`)** — **PAUSA: registro CLMS** (https://land.copernicus.eu/). Alineación esperada: edición 2018 + capas de cambio 2015–2018 y 2018–2021; sin datos 2023–2025 → coger época más cercana y documentar desviación. Crear `src/descarga_<fuente>.py` propio, verificar hashes del manifest, actualizar ficha 6.
+- [ ] **Urban Atlas (`feat/fuente-urban-atlas`)** — **PAUSA: EU Login**. Comprobar cobertura de Sevilla y edición más cercana (2012, 2018 o posterior), documentar desviación. Crear `src/descarga_<fuente>.py` propio, verificar hashes del manifest, actualizar ficha 7.
+- [ ] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md` y `data/notas.md` en las 10 ramas; verificar que los 3 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
+- [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; queda para cuando estén las 10 fuentes.
