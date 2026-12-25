@@ -54,9 +54,15 @@ nubes marcadas en `QA_PIXEL` sobre la caja de Sevilla (lon -6,03 a -5,94; lat
   Temperature Bands*, *Select Files*, y marcar `ST_B10.TIF`, `ST_QA.TIF`,
   `QA_PIXEL.TIF` y `MTL.txt`. Guardar sin renombrar en `data/raw/<scene_id>/`.
 - **CNIG:** en el [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos),
-  descargar el Shapefile "Límites y Unidades Administrativas Actuales" (157 MB).
-  Solo se usa la capa `recintos_municipales_inspire_peninbal_etrs89`; el resto del
-  paquete (líneas límite, Canarias, Ceuta y Melilla) no se usa.
+  descargar el Shapefile "Límites y Unidades Administrativas Actuales" (158,83 MB,
+  versión del 26/11/2026); la descarga directa pide resolver un reCAPTCHA y no
+  exige cuenta. Las versiones históricas 2023 y 2024 están solo en GeoPackage
+  (218,52 y 222,71 MB) y son la época más cercana a las tres escenas, aunque el
+  límite no tiene fecha de observación. Solo se usa la capa
+  `recintos_municipales_inspire_peninbal_etrs89`; el resto del paquete (líneas
+  límite, Canarias, Ceuta y Melilla) no se usa. Con el ZIP descargado, ejecutar
+  `python src/descarga_cnig.py --extraer <ruta_del_zip>` y después
+  `python src/descarga_cnig.py` para verificar los hashes del manifest.
 - **TCD:** en el [Copernicus Browser](https://browser.dataspace.copernicus.eu/)
   (cuenta gratuita de Copernicus Data Space), capa "TCD 10m Yearly", buscar
   productos sobre Sevilla y descargar la tesela
