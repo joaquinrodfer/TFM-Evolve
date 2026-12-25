@@ -1,6 +1,6 @@
 # TFM Evolve
 
-**Estado:** 🟢 Actividad 1 en curso — Islas de calor urbanas (UHI) en Sevilla
+**Estado:** ✅ Actividad 1 cerrada · 🔄 Actividad 2 en curso — Alineación de fuentes con las 3 fechas LST/AEMET (Sevilla)
 
 ## Equipo
 
@@ -98,6 +98,30 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 | 2026-12-08 | Pipeline completo en `src/pipeline.py` (`diagnosticar`, `limpiar`, `validar`, `guardar_silver`, `main`) + GeoJSON AOI | Cerrar Hitos 2-3 con reglas trazables y salida reproducible | 219.474 filas → 212.798 válidas; descartes: agua (6.675) y 1 cirro; sin fill/nodata/nubes |
 | 2026-12-08 | Umbral `qa_k <= 3.5 K` y marcar `qa_k>2` / `lst_c>60` sin borrar | 2025 tiene `qa_k` 2.30–3.11 K en toda la escena; umbral 2 K eliminaría la escena más cálida | Se conserva 2025 con flags de incertidumbre/calor extremo para análisis sensible |
 | 2026-12-13 | Un solo `README.md` general; subcarpetas usan `notas.md` | Evitar READMEs duplicados y contenido mezclado (`data/README.md` tenía secciones repetidas) | `data/README.md` → `data/notas.md` (desviación de la guía de la Act.1, que lo exigía con ese nombre, anotada aquí) y `data/silver/README.md` → `data/silver/notas.md` |
+| 2026-12-25 | Alinear cada fuente con los 3 días de referencia; si no hay serie diaria, coger la época más cercana y documentarla | Las fuentes anuales/vigentes no tienen los días exactos de Landsat/AEMET | Tres días exactos (LST, AEMET); anual 2023/2024/2025 (INE, TCD); vigente o mejor pasada de julio (CNIG, Catastro, Sentinel-2) |
+| 2026-12-25 | Sentinel-2 (NDVI y albedo) = mejor pasada limpia de cada julio sobre `T30STG` | Evita forzar coincidencia con el día de LST y asegura cobertura sin nubes | Un único raw `.SAFE` por verano compartido por ambas ramas |
+| 2026-12-25 | Cada `src/descarga_<fuente>.py` vive **solo** en su rama; raw y `raw_manifest.csv` tampoco son comunes | Cada fuente tiene su propio script, ficheros y hashes; se fusionarán al cerrar | `README.md`, `specs_TODO.md` y `data/notas.md` se sincronizan idénticos en las 10 ramas; sin merge hasta el final |
+| 2026-12-25 | Descarga de CDSE una sola vez desde el navegador, **sin `.env` de credenciales** | El usuario se ha logado en CDSE pero no quiere guardar contraseña en el repo | `OData` público para localizar productos; descarga manual única a `data/raw/`; verificación por SHA-256 |
+| 2026-12-25 | CNIG requiere reCAPTCHA manual; se documentan versiones actual y históricas | El Centro de Descargas bloquea la descarga automatizada | `src/descarga_cnig.py --extraer <zip>` extrae y verifica los 7 hashes del manifest |
+
+## Actividad 2 — Estado de fuentes y ramas
+
+Referencia temporal: **04/07/2023 · 22/07/2024 · 09/07/2025** (LST/AEMET). No se mergea ninguna rama hasta completar todas.
+
+| Rama | Alineación | Raw local / script | Estado |
+|---|---|---|---|
+| `feat/fuente-lst-landsat` | Exacta (3 días) | 3 escenas `202034`, `raw/lst-landsat/<scene_id>/` | ✅ descargado y pipeline en `src/lst_landsat/` |
+| `feat/fuente-aemet` | Exacta (3 días) | `raw/aemet/<YYYYMMDD>/` + 8 JSON, `src/aemet/download.py` | ✅ descargado (`9349bf9`) |
+| `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `raw/ine/seccionado_{2023,2024,2025}.zip` + CSV | ✅ descargado (`789e1f6`) |
+| `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | 7 ficheros `raw/cnig/`, `src/descarga_cnig.py` | ✅ verificado 7/7 (`b85317b`) |
+| `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf`, `src/descarga_catastro.py` | ✅ verificado 2/2 (`5b42d59`) |
+| `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | 2023 verificado (`9ad4dc8`); 2024 en manifest, zip pendiente en local | 🔄 falta traer zip 2024 |
+| `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo | 🔄 pendiente descarga única |
+| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/` | 🔄 pendiente descarga única |
+| `feat/fuente-imperviousness-copernicus` | Edición 2018 + cambios (sin 23–25) | Registro CLMS requerido | ⬜ pendiente de pausa/login |
+| `feat/fuente-urban-atlas` | Edición más cercana por confirmar | EU Login requerido | ⬜ pendiente de pausa/login |
+
+Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
 
 ## Estructura del repositorio
 
@@ -106,18 +130,20 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 ├── README.md                       # Este archivo: decisiones y enlaces
 ├── specs_TODO.md                   # Hitos, reparto y checklist
 ├── requirements.txt                # Librerías (numpy, pandas, rasterio, matplotlib, Jupyter)
-├── src/                            # Pipeline (config + carga + diagnóstico + limpieza + silver)
+├── src/                            # Pipeline LST + descarga_<fuente>.py (cada script, solo en su rama)
 ├── notebooks/
 │   ├── tiff_a_dataframe.ipynb      # Paso 1: TIFF → tabla (ANTES, importa src/)
 │   └── 01_eda_lst_sevilla.ipynb    # Paso 2: EDA (importa src/)
 ├── data/
-│   ├── notas.md                    # Muestra, variables y generación de silver
-│   ├── raw/                        # Original local, NO versionado
-│   │   ├── <scene_id>/             # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
-│   │   └── raw_manifest.csv        # Tamaño y SHA-256 de los 12 ficheros (sí se versiona)
+│   ├── notas.md                    # Documento COMÚN: muestra, variables, alineación y silver
+│   ├── raw/                        # Original local, NO versionado (por fuente, en su rama)
+│   │   ├── lst-landsat/<scene_id>/ # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
+│   │   ├── cnig/, catastro/, tcd/, ine/, aemet/, sentinel2/
+│   │   └── raw_manifest.csv        # Tamaño y SHA-256 (solo en la rama de cada fuente)
 │   └── silver/                     # Salida limpia (CSV, GeoTIFFs, GeoJSON)
 │       └── notas.md                # Significado de `motivo_descarte` y salidas
 ├── docs/
+│   ├── fichas_fuentes_islas_de_calor.md  # Fichas (se actualizan en la rama de cada fuente)
 │   └── entregas/
 │       ├── 00_ideas.md             # Actividad 0
 │       └── 01_python.md            # Entrega de la Actividad 1
