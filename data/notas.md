@@ -32,7 +32,7 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 | AEMET OpenData | `aemet/`, `aemet/<YYYYMMDD>/` | 8 JSON mensuales + 3 días exactos (estaciones `5783`, `5790Y`) | **Exacta** (3 días objetivo) | 10/12/2026; alineación 25/12/2026 |
 | Edificios (Catastro INSPIRE) | `catastro/` | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf` | Vigente `21/08/2026` (época más cercana, sin históricos 23–25) | 25/12/2026, sin login |
 | Límite municipal (CNIG) | `cnig/` | 7 ficheros: Shapefile ETRS89 + documentación | Versión actual `26/11/2026` (época más cercana; históricos 2023/2024 pendientes) | 25/12/2026, reCAPTCHA manual |
-| Tree Cover Density (Copernicus) | `tcd/` | Tesela `E29N17` R10m: 2023 descargado y verificado; 2024 en manifest (zip pendiente en local) | Anual 2023 + 2024; **no existe 2025** | 06/12/2026 (2024); 25/12/2026 (2023) |
+| Tree Cover Density (Copernicus) | `tcd/` | Tesela `E29N17` R10m: zips de 2023 y 2024 descargados y verificados (2/2) | Anual 2023 + 2024; **no existe 2025** | 06/12/2026 (2024); 25/12/2026 (2023) |
 | Renta y población por sección (INE) | `ine/` | 2 CSV + seccionados `2023`, `2024`, `2025` | Anual 2023/2024/2025 (CSV solo hasta 2024) | 06/12/2026; ampliación 25/12/2026 |
 | Sentinel-2 L2A (Copernicus) | `sentinel2/` | Pendiente de descarga única | **Mejor pasada de cada julio** (misma tesela `T30STG` para NDVI y albedo) | 25/12/2026, cuenta CDSE gratuita |
 
@@ -78,8 +78,9 @@ caja de Sevilla (lon -6,03 a -5,94; lat 37,35 a 37,42; no es el límite municipa
   `005100f2-e52a-428d-80e3-c4df91c910c6`, ya descargado e importado con
   `python src/descarga_tcd.py --importar <zip>`) y
   `CLMS_HRLVLCC_TCD_S2024_R10m_E29N17_03035_V01_R00` (id OData
-  `b939b291-4b90-420a-bb4b-632890fe547b`, en el manifest base pero su ZIP falta
-  en el raw local de la rama). No hay edición 2025.
+  `b939b291-4b90-420a-bb4b-632890fe547b`), ambos importados con
+  `python src/descarga_tcd.py --importar <zip>` y verificados (`Raw de TCD
+  completo y verificado frente al manifest.`). No hay edición 2025.
 - **Sentinel-2 L2A (NDVI y albedo):** en [CDSE](https://browser.dataspace.copernicus.eu/)
   descargar **una sola vez** la mejor pasada de cada julio sobre la tesela
   `T30STG` (Sevilla), sin guardar credenciales en `.env`:
@@ -190,8 +191,9 @@ Un registro = un píxel de 10 m (rejilla de 10.000 x 10.000 píxeles), una banda
 `uint8` con el porcentaje de cobertura de copa (0 a 100; 0 = sin arbolado). CRS
 EPSG:3035, que hay que reproyectar y agregar a 30 m para combinarlo con Landsat.
 Tesela `E29N17`: 2023 descargado y verificado (43.218.540 bytes, SHA-256
-`4d90bed77df0c0d93403424728f75d974a210640d6b4e8283af84e3d008510ab`), 2024 en
-manifest (46.271.739 bytes; zip pendiente en local), 2025 no existe.
+`4d90bed77df0c0d93403424728f75d974a210640d6b4e8283af84e3d008510ab`) y 2024
+descargado y verificado (46.271.739 bytes, SHA-256
+`6eabbc3311241df3a170cac8bd0f82931a2e64e4138a2bfa3f0354e771f20104`); 2025 no existe.
 
 ### Renta y población por sección (INE)
 
@@ -265,9 +267,9 @@ inspección.
 - **Edificios (Catastro):** única versión vigente (21/08/2026), sin series
   2023–2025, sin altura ni uso/plantas, solo 2D; licencia restringe la difusión
   pública del original.
-- **TCD:** tesela `E29N17` anual; 2023 descargado y verificado, 2024 con hash en
-  manifest pero zip pendiente en el raw local, **sin edición 2025**; resolución de
-  10 m distinta de la de Landsat (EPSG:3035).
+- **TCD:** tesela `E29N17` anual; 2023 y 2024 descargados y verificados, **sin
+  edición 2025** (para ese verano se usa 2024 como época más cercana); resolución
+  de 10 m distinta de la de Landsat (EPSG:3035).
 - **Sentinel-2 (NDVI/albedo):** la alineación es por **mejor pasada de cada julio**
   (no por el día exacto de Landsat, salvo coincidencia); la descarga se hace una
   sola vez con sesión web de CDSE, sin credenciales versionadas.
