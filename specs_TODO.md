@@ -167,13 +167,13 @@
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/` | 🔄 |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/` | 🔄 |
 | `feat/fuente-imperviousness-copernicus` | 2024 (época más cercana; sin 2025) | `python src/descarga_imperviousness.py --importar <fichero>` → `OK` frente al manifest | 🔄 pendiente sesión WEkEO |
-| `feat/fuente-urban-atlas` | 2021 (`ES004L3_SEVILLA`, confirmada) | `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` frente al manifest | 🔄 pendiente sesión web |
+| `feat/fuente-urban-atlas` | 2021 (`ES004L3_SEVILLA`, confirmada) | `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` frente al manifest | ✅ (`128373220` bytes, 1/1 `OK`) |
 
 **Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
 
 ### Checklist de trabajo pendiente (para retomar mañana)
 
-Estado al cierre de la sesión del 25/12/2026: **6 de 10 fuentes descargadas y verificadas** (LST, AEMET, INE, CNIG, Catastro, TCD). **No queda TCD 2025**: consultado OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos (la serie termina en 2024, que se usa como época más cercana para 2025).
+Estado al cierre de la sesión del 26/12/2026: **7 de 10 fuentes descargadas y verificadas** (LST, AEMET, INE, CNIG, Catastro, TCD, Urban Atlas). **No queda TCD 2025**: consultado OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos (la serie termina en 2024, que se usa como época más cercana para 2025).
 
 - [ ] **Sentinel-2 L2A — 3 ZIP, descarga única sin credenciales en el repo** (`https://browser.dataspace.copernicus.eu/`, sesión web):
   - [ ] 2023: `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE` · id `25cd0cc5-ee22-4913-9b6e-a005b43b788c` · 0,004409 % nubes.
@@ -181,6 +181,6 @@ Estado al cierre de la sesión del 25/12/2026: **6 de 10 fuentes descargadas y v
   - [ ] 2025: `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE` · id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e` · 0,002004 % nubes.
   - [ ] En `feat/fuente-sentinel2-ndvi` y `feat/fuente-albedo-sentinel2`: `python src/descarga_sentinel2.py --importar <zip>` para cada uno → `Raw de Sentinel-2 completo y verificado frente al manifest.` (3/3 en cada rama), actualizar fichas 9 y 10, commit + push de ambas ramas.
 - [ ] **Imperviousness Density (`feat/fuente-imperviousness-copernicus`)** — alineación cerrada a **2024** (`Imperviousness Density 2024`, 10 m, tesela `E29N17`; no existe 2025). Ficha 6 y `src/descarga_imperviousness.py` listos. Vía principal **WEkEO** (`https://wekeo.copernicus.eu/data?view=catalogue`, dataset `EO:EEA:DAT:HRL:IMP`, `year=2024`, `resolution=10m`, `productType=Imperviousness Density`, bbox Sevilla) porque la web de CLMS estaba en mantenimiento el 26/12/2026 (https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness/imperviousness-density-2024, DOI 10 m `10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f` queda como alternativa). Falta bajar el fichero y ejecutar `python src/descarga_imperviousness.py --importar <fichero>` → `OK` + fila en manifest.
-- [ ] **Urban Atlas (`feat/fuente-urban-atlas`)** — cobertura de Sevilla **confirmada** en OData (`ES004L3_SEVILLA`) y alineación cerrada a **2021** (`CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831`, id `205cd24b-6ba1-4414-9478-eb24dd97c388`). Ficha 7 y `src/descarga_urban_atlas.py` listos. Falta bajar con sesión web (Copernicus Browser / OData / CLMS EU Login) y ejecutar `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` + fila en manifest.
+- [x] **Urban Atlas (`feat/fuente-urban-atlas`)** — `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (id OData `205cd24b-6ba1-4414-9478-eb24dd97c388`) descargado e importado con `OK` 1/1: 128.373.220 bytes (= `ContentLength` de OData), SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`; ZIP con `.fgb` + `.xml` ISO19115 + leyendas; licencia EEA confirmada en el XML.
 - [ ] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas; verificar que los 4 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
 - [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; queda para cuando estén las 10 fuentes.
