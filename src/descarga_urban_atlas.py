@@ -79,6 +79,7 @@ def instrucciones():
         print(f"  {clave}: {prod['nombre']} | id OData {prod['id']}")
         print(f"    {URL_ODATA}({prod['id']})/$value")
     print("No hay edición 2023-2025: 2021 es la época más cercana a los veranos de referencia.")
+    print("Si el fichero baja sin extensión, --importar le añade .fgb automáticamente.")
     print("Tras bajar el fichero una sola vez: python src/descarga_urban_atlas.py --importar <ruta_del_fichero>")
 
 
@@ -88,7 +89,10 @@ def importar(origen):
         raise SystemExit(f"No existe el fichero: {origen}")
     nombre = origen.name
     if not nombre.lower().endswith((".zip", ".fgb", ".geojson", ".gpkg")):
-        raise SystemExit(f"Extensión inesperada (.zip, .fgb, .geojson o .gpkg): {nombre}")
+        if "." in nombre:
+            raise SystemExit(f"Extensión inesperada (.zip, .fgb, .geojson o .gpkg): {nombre}")
+        nombre += ".fgb"
+        print(f"Fichero sin extensión; se guarda como {nombre} (FlatGeobuf)")
     DESTINO.mkdir(parents=True, exist_ok=True)
     destino = DESTINO / nombre
     ruta_rel = f"{FUENTE}/{nombre}"
