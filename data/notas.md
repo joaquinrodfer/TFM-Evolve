@@ -36,8 +36,10 @@ usa `data/raw/` relativa al repo. No se usan rutas absolutas de ningún ordenado
 | Renta y población por sección (INE) | `ine/` | 2 CSV + seccionados `2023`, `2024`, `2025` | Anual 2023/2024/2025 (CSV solo hasta 2024) | 06/12/2026; ampliación 25/12/2026 |
 | Sentinel-2 L2A (Copernicus) | `sentinel2/` | Pendiente de descarga única | **Mejor pasada de cada julio** (misma tesela `T30STG` para NDVI y albedo) | 25/12/2026, cuenta CDSE gratuita |
 
-El resto de fuentes propuestas, de ampliación o descartadas (Imperviousness CLMS,
-Urban Atlas EU Login), no se han descargado; ver sus fichas. Las tres escenas
+Imperviousness Density (2024, 10 m, tesela `E29N17`; no existe 2025) y Urban Atlas
+(2021, `ES004L3_SEVILLA`, cobertura confirmada en OData) tienen alineación y script
+preparados en sus ramas, pero el raw aún está pendiente de la sesión web del usuario;
+ver sus fichas 6 y 7. Las tres escenas
 Landsat son Landsat 8 y no tienen relleno ni nubes marcadas en `QA_PIXEL` sobre la
 caja de Sevilla (lon -6,03 a -5,94; lat 37,35 a 37,42; no es el límite municipal).
 
