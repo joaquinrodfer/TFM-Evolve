@@ -86,11 +86,11 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 6. Imperviousness Density (Copernicus HRL)
 
-- **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness); descarga con registro, ráster de 10 m y 100 m. Acceso: no probado.
-- **Condiciones de uso.** Como la ficha 3: abierto y gratuito, con atribución. Por verificar en la edición descargada.
-- **Protección y privacidad.** Sin datos personales.
-- **Frecuencia y cobertura.** Edición 2018 y capas de cambio 2015–2018 y 2018–2021; EEA-38.
-- **Granularidad y variables.** Fila = píxel de 10 m; % de sellado (0–100). Compatible con la ficha 3.
+- **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness/imperviousness-density-2024); descarga con registro CLMS + EU Login (sesión web, sin credenciales en el repo), o WEkEO. Alineación elegida: **Imperviousness Density 2024** (10 m), tesela `E29N17`, que cubre Sevilla; no hay edición 2025 y la serie 3-anual más reciente es 2024 (época más cercana a 2023–2025, desviación documentada). DOI 10 m: [10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f](https://doi.org/10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f). Pendiente de descarga con la sesión del usuario; `src/descarga_imperviousness.py --importar <fichero>` copia el raw sin descomprimir y verifica el SHA-256 frente al manifest.
+- **Condiciones de uso.** Como la ficha 3: abierto y gratuito bajo el Reglamento (UE) 1159/2013, con atribución e indicar si se ha adaptado; por verificar en el metadato de la edición descargada.
+- **Protección y privacidad.** Ráster de sellado del suelo, sin datos personales.
+- **Frecuencia y cobertura.** Ediciones cada 3 años (2006–2018, 2021, 2024) con capas de cambio; EEA-38 + UK, en teselas de 100 × 100 km. Para esta muestra se usa 2024 por ser la más cercana a los veranos de referencia; 2018 + capas de cambio quedan como alternativa histórica.
+- **Granularidad y variables.** Fila = píxel de 10 m (agregable a 100 m); % de sellado artificial (0–100), `uint8`, CRS EPSG:3035 (reproyectar y agregar a 30 m para combinar con Landsat). Compatible con la ficha 3.
 
 ## 7. Uso del suelo (Urban Atlas, Copernicus)
 
