@@ -1,12 +1,16 @@
 """Preparación y verificación del raw de Imperviousness Density (CLMS / HRL).
 
 No hay credenciales en el repo: la descarga se hace una sola vez con la sesión
-web del usuario en https://land.copernicus.eu/ (registro CLMS + EU Login) o en
-WEkEO, y el fichero se coloca en local.
+web del usuario en WEkEO (vía principal; la web de CLMS estaba en mantenimiento),
+y el fichero se coloca en local.
 
 Producto elegido (época más cercana a 04/07/2023 · 22/07/2024 · 09/07/2025):
 Imperviousness Density 2024, ráster 10 m, tesela E29N17 (EPSG:3035), que cubre
 Sevilla. No hay edición 2025; la serie 3-anual más reciente es 2024.
+
+WEkEO: catálogo https://wekeo.copernicus.eu/data?view=catalogue, dataset
+EO:EEA:DAT:HRL:IMP (year=2024, resolution=10m, productType=Imperviousness Density,
+bbox Sevilla -6.03,37.35,-5.94,37.42) -> Request data -> Jobs -> Order -> Download.
 
 Uso, desde la raíz del repo:
     python src/descarga_imperviousness.py
@@ -25,6 +29,8 @@ DESTINO = Path(os.environ.get("UHI_DATA_RAW", RAIZ / "data" / "raw")) / "impervi
 MANIFEST = RAIZ / "data" / "raw" / "raw_manifest.csv"
 FUENTE = "imperviousness"
 URL_CLMS = "https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness/imperviousness-density-2024"
+URL_WEKEO = "https://wekeo.copernicus.eu/data?view=catalogue"
+DATASET_WEKEO = "EO:EEA:DAT:HRL:IMP"
 DOI_10M = "https://doi.org/10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f"
 PRODUCTO = "Imperviousness Density 2024 (raster 10 m), tesela E29N17, EPSG:3035"
 
@@ -57,9 +63,11 @@ def verificar():
 
 def instrucciones():
     print(f"Producto: {PRODUCTO}")
-    print(f"CLMS (sesión web, registro + EU Login, sin credenciales en el repo): {URL_CLMS}")
+    print(f"WEkEO (vía principal; sesión web, sin credenciales en el repo): {URL_WEKEO}")
+    print(f"Dataset WEkEO: {DATASET_WEKEO} (year=2024, resolution=10m, productType=Imperviousness Density, bbox Sevilla -6.03,37.35,-5.94,37.42)")
+    print("Request data -> pestaña Jobs -> Order -> Download (GeoTIFF; comprobar que la tesela E29N17 cubre el AOI).")
+    print(f"CLMS (web en mantenimiento el 26/12/2026, alternativa cuando vuelva): {URL_CLMS}")
     print(f"DOI 10 m: {DOI_10M}")
-    print("Pestaña Download -> 'Download by area' sobre Sevilla (o WEkEO); guardar sin descomprimir.")
     print("No existe edición 2025: 2024 es la época más cercana a 2023-2025.")
     print("Tras bajar el fichero una sola vez: python src/descarga_imperviousness.py --importar <ruta_del_fichero>")
 
