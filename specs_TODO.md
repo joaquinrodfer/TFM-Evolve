@@ -150,7 +150,7 @@
 1. Si la fuente no tiene esos días exactos, coger la **época más cercana** y documentar la desviación en `data/notas.md` y en la ficha de la fuente.
 2. Sentinel-2 (NDVI y albedo): **mejor pasada limpia de cada julio** sobre `T30STG`, descargada una sola vez y compartida por ambas ramas.
 3. Cada `src/descarga_<fuente>.py`, su raw local y su `data/raw/raw_manifest.csv` viven **solo en la rama `feat/fuente-*` correspondiente**.
-4. `README.md`, `specs_TODO.md` y `data/notas.md` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
+4. `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
 5. **No se mergea** ninguna rama hasta tener todas las fuentes; se trabaja desde `origin/DEV` sin push salvo instrucción.
 6. **Sin credenciales en el repo**: no se crea `.env` con usuario/contraseña de CDSE; la descarga de TCD y Sentinel-2 se hace una vez desde el navegador y se coloca el fichero en `data/raw/`.
 
@@ -169,7 +169,7 @@
 | `feat/fuente-imperviousness-copernicus` | 2018 + cambios (sin 23–25) | Pausa de registro CLMS | ⬜ |
 | `feat/fuente-urban-atlas` | Edición más cercana por confirmar | Pausa de EU Login | ⬜ |
 
-**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md` y `data/notas.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
+**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
 
 ### Checklist de trabajo pendiente (para retomar mañana)
 
@@ -182,5 +182,5 @@ Estado al cierre de la sesión del 25/12/2026: **6 de 10 fuentes descargadas y v
   - [ ] En `feat/fuente-sentinel2-ndvi` y `feat/fuente-albedo-sentinel2`: `python src/descarga_sentinel2.py --importar <zip>` para cada uno → `Raw de Sentinel-2 completo y verificado frente al manifest.` (3/3 en cada rama), actualizar fichas 9 y 10, commit + push de ambas ramas.
 - [ ] **Imperviousness Density (`feat/fuente-imperviousness-copernicus`)** — **PAUSA: registro CLMS** (https://land.copernicus.eu/). Alineación esperada: edición 2018 + capas de cambio 2015–2018 y 2018–2021; sin datos 2023–2025 → coger época más cercana y documentar desviación. Crear `src/descarga_<fuente>.py` propio, verificar hashes del manifest, actualizar ficha 6.
 - [ ] **Urban Atlas (`feat/fuente-urban-atlas`)** — **PAUSA: EU Login**. Comprobar cobertura de Sevilla y edición más cercana (2012, 2018 o posterior), documentar desviación. Crear `src/descarga_<fuente>.py` propio, verificar hashes del manifest, actualizar ficha 7.
-- [ ] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md` y `data/notas.md` en las 10 ramas; verificar que los 3 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
+- [ ] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas; verificar que los 4 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
 - [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; queda para cuando estén las 10 fuentes.
