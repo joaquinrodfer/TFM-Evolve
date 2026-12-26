@@ -94,11 +94,11 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 7. Uso del suelo (Urban Atlas, Copernicus)
 
-- **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/urban-atlas); descarga vectorial con EU Login. Acceso: no probado.
-- **Condiciones de uso.** Sin confirmar; se espera el régimen CLMS (ficha 3).
-- **Protección y privacidad.** Sin datos personales.
-- **Frecuencia y cobertura.** Ediciones 2012, 2018 o posteriores; ciudades de más de 50.000 habitantes. Cobertura de Sevilla por confirmar.
-- **Granularidad y variables.** Fila = polígono (mínimo 0,25 ha) con clase de uso (urbano, verde, agua).
+- **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2018) (EU Login) y [Copernicus Browser](https://browser.dataspace.copernicus.eu/) / OData de CDSE; sesión web, sin credenciales en el repo. Cobertura de Sevilla **confirmada** en OData: FUA `ES004L3_SEVILLA`. Alineación elegida: **Urban Atlas LCU 2021**, `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831` (id OData `205cd24b-6ba1-4414-9478-eb24dd97c388`), época más cercana a 2023–2025 (no hay edición 2023–2025; ciclo 3-anual 2012/2015/2018/2021). Alternativas: 2018 (`91f6f555-4e95-4221-ad00-2602d8b6cb96`) y cambio 2018–2021 (`f44eeaae-f496-48fc-b62a-5dcacba8660a`). DOI 2018: [10.2909/fb4dffa1-6ceb-4cc0-8372-1ed354c285e6](https://doi.org/10.2909/fb4dffa1-6ceb-4cc0-8372-1ed354c285e6). Pendiente de descarga con la sesión del usuario; `src/descarga_urban_atlas.py --importar <fichero>` copia el raw y verifica el SHA-256 frente al manifest.
+- **Condiciones de uso.** Régimen CLMS abierto y gratuito (Reglamento (UE) 1159/2013), con atribución e indicar adaptación; por confirmar en el metadato de la edición 2021 descargada.
+- **Protección y privacidad.** Polígonos de uso del suelo, sin datos personales.
+- **Frecuencia y cobertura.** 3-anual (2012, 2015, 2018, 2021); 764 FUAs de más de 50.000 habitantes en EEA-38 + UK. Para esta muestra se usa la edición 2021 por ser la más cercana a los veranos de referencia (desviación documentada).
+- **Granularidad y variables.** Fila = polígono (unidad mínima de cartografía 0,25 ha en zona urbana, 1 ha en rural), 17 clases urbanas y 9 rurales, vector FlatGeobuf en EPSG:3035 (reproyectar al CRS de Landsat).
 
 ## 8. Edificios (Catastro INSPIRE)
 
