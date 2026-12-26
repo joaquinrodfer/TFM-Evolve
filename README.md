@@ -119,7 +119,7 @@ Resumen de **qué está verificado y qué falta**, común a todas las ramas: [`d
 | `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2/2 `OK` (`3479702`) | ✅ descargado y verificado |
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo | 🔄 pendiente descarga única |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/` | 🔄 pendiente descarga única |
-| `feat/fuente-imperviousness-copernicus` | Edición 2024 (época más cercana; sin 2025) | `src/descarga_imperviousness.py`, ficha 6 | 🔄 pendiente descarga con sesión CLMS/EU Login |
+| `feat/fuente-imperviousness-copernicus` | Edición 2024 (época más cercana; sin 2025) | `src/descarga_imperviousness.py`, ficha 6 | 🔄 pendiente descarga con sesión WEkEO (CLMS en mantenimiento) |
 | `feat/fuente-urban-atlas` | Edición 2021 (`ES004L3_SEVILLA`, confirmada) | `src/descarga_urban_atlas.py`, ficha 7 | 🔄 pendiente descarga con sesión web |
 
 Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
@@ -128,7 +128,7 @@ Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data
 
 1. **No queda TCD 2025**: verificado en OData el 25/12/2026 (`CLMS_HRLVLCC_TCD_S2025*` → 0 productos); la serie anual termina en 2024 y se documenta 2024 como época más cercana para el verano de 2025. TCD está **cerrado** (2023 + 2024, 2/2 `OK`).
 2. **Sentinel-2 L2A (`feat/fuente-sentinel2-ndvi`, `feat/fuente-albedo-sentinel2`)**: descargar **una sola vez** desde https://browser.dataspace.copernicus.eu/ los 3 ZIP de mejor pasada de cada julio sobre `T30STG` (nombres e IDs exactos en [`data/notas.md`](./data/notas.md) §3 y en el checklist de [`specs_TODO.md`](./specs_TODO.md)); importar y verificar en ambas ramas con `python src/descarga_sentinel2.py --importar <zip>` y actualizar las fichas 9 y 10.
-3. **Imperviousness (`feat/fuente-imperviousness-copernicus`)**: alineación cerrada a **2024** (no existe 2025; `Imperviousness Density 2024`, 10 m, tesela `E29N17`); ficha 6 y `src/descarga_imperviousness.py` listos. Falta bajar el fichero con la sesión CLMS/EU Login y ejecutar `python src/descarga_imperviousness.py --importar <fichero>` para verificar el SHA-256.
+3. **Imperviousness (`feat/fuente-imperviousness-copernicus`)**: alineación cerrada a **2024** (no existe 2025; `Imperviousness Density 2024`, 10 m, tesela `E29N17`); ficha 6 y `src/descarga_imperviousness.py` listos. Vía principal WEkEO (`EO:EEA:DAT:HRL:IMP`) porque la web de CLMS estaba en mantenimiento el 26/12/2026; falta bajar el fichero y ejecutar `python src/descarga_imperviousness.py --importar <fichero>` para verificar el SHA-256.
 4. **Urban Atlas (`feat/fuente-urban-atlas`)**: cobertura de Sevilla confirmada en OData (`ES004L3_SEVILLA`) y alineación cerrada a **2021** (`CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831`, id `205cd24b-6ba1-4414-9478-eb24dd97c388`); ficha 7 y `src/descarga_urban_atlas.py` listos. Falta bajar con la sesión web y ejecutar `python src/descarga_urban_atlas.py --importar <fichero>`.
 5. **Cierre de la Actividad 2**: re-sincronizar los 4 docs comunes en las 10 ramas, comprobar `git status` sin raw/`.env`/credenciales, y **solo entonces** plantear el merge a `DEV` si el grupo lo autoriza explícitamente (hoy no hay merge).
 
