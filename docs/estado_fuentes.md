@@ -26,8 +26,8 @@ Nota sobre TCD: consultado el OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S20
 |---|---|---|---|
 | `feat/fuente-sentinel2-ndvi` | Mejor pasada limpia de cada julio (`T30STG`) | 3 ZIP `.SAFE` de descarga única desde CDSE (nombres e IDs en `data/notas.md` §3) | `python src/descarga_sentinel2.py --importar <zip>` → 3/3 `OK` + ficha 9 |
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/`; importar en esta rama | `python src/descarga_sentinel2.py --importar <zip>` → 3/3 `OK` + ficha 10 |
-| `feat/fuente-imperviousness-copernicus` | Edición 2018 + cambios 2015–2018 y 2018–2021 (sin 2023–2025) | **Pausa: registro CLMS**; documentar desviación a época más cercana | Script propio + hashes del manifest + ficha 6 |
-| `feat/fuente-urban-atlas` | Edición más cercana por confirmar (2012, 2018 o posterior) | **Pausa: EU Login**; confirmar cobertura de Sevilla y documentar desviación | Script propio + hashes del manifest + ficha 7 |
+| `feat/fuente-imperviousness-copernicus` | **2024** (época más cercana; no existe 2025) | **Pendiente descarga con sesión CLMS/EU Login** de `Imperviousness Density 2024`, 10 m, tesela `E29N17`; ficha 6 y `src/descarga_imperviousness.py` listos | `python src/descarga_imperviousness.py --importar <fichero>` → `OK` frente al manifest |
+| `feat/fuente-urban-atlas` | **2021** (`ES004L3_SEVILLA`; cobertura confirmada en OData) | **Pendiente descarga con sesión web** de `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831` (id `205cd24b-6ba1-4414-9478-eb24dd97c388`); ficha 7 y `src/descarga_urban_atlas.py` listos | `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` frente al manifest |
 
 ## 3. Verificación y sincronización
 
