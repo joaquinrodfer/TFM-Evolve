@@ -118,7 +118,7 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 
 ## 10. Albedo derivado de Sentinel-2
 
-- **Origen y acceso.** No se descarga por separado: se calcula con las bandas de Sentinel-2 (ficha 9) mediante la fórmula de Liang, reutilizando el mismo raw `data/raw/sentinel2/` (tres pasadas de julio 2023/2024/2025 sobre `T30STG`, descarga única desde el navegador sin credenciales en `.env`). Script de importación y verificación propio de esta rama: `src/descarga_sentinel2.py`. Acceso: cuenta gratuita CDSE confirmada el 25/12/2026; descarga pendiente.
+- **Origen y acceso.** No se descarga por separado: se calcula con las bandas de Sentinel-2 (ficha 9) mediante la fórmula de Liang, reutilizando el mismo raw `data/raw/sentinel2/` (tres pasadas de julio 2023/2024/2025 sobre `T30STG`, descarga única desde el navegador sin credenciales en `.env`). Script de importación y verificación propio de esta rama: `src/descarga_sentinel2.py`. **Raw verificado 3/3** el 27/12/2026 frente al manifest de esta rama (`Raw de Sentinel-2 completo y verificado frente al manifest.`), con los mismos SHA-256 que la rama de NDVI.
 - **Condiciones de uso.** Hereda las de Sentinel-2; el derivado puede publicarse citando fuente y método.
 - **Protección y privacidad.** Sin datos personales.
 - **Frecuencia y cobertura.** La de Sentinel-2.
