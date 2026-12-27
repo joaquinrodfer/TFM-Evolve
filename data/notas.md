@@ -83,17 +83,23 @@ caja de Sevilla (lon -6,03 a -5,94; lat 37,35 a 37,42; no es el límite municipa
   `b939b291-4b90-420a-bb4b-632890fe547b`), ambos importados con
   `python src/descarga_tcd.py --importar <zip>` y verificados (`Raw de TCD
   completo y verificado frente al manifest.`). No hay edición 2025.
-- **Sentinel-2 L2A (NDVI y albedo):** en [CDSE](https://browser.dataspace.copernicus.eu/)
-  descargar **una sola vez** la mejor pasada de cada julio sobre la tesela
-  `T30STG` (Sevilla), sin guardar credenciales en `.env`:
-  2023 `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE`
-  (cloudCover 0,004409 %, id `25cd0cc5-ee22-4913-9b6e-a005b43b788c`);
-  2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE`
-  (0,003543 %, id `00e2fc87-194f-4460-b2cc-708b32bacbeb`; alternativa del mismo
+- **Sentinel-2 L2A (NDVI y albedo):** descargados **una sola vez** desde
+  [CDSE](https://browser.dataspace.copernicus.eu/) (mejor pasada de cada julio
+  sobre `T30STG` (Sevilla), sin credenciales en `.env`), importados y verificados
+  3/3 en `feat/fuente-sentinel2-ndvi` y `feat/fuente-albedo-sentinel2`:
+  2023 `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20241018T205536.SAFE.zip`
+  (1.221.111.485 bytes, SHA-256 `736bd112bd260c31227f48bd29eb0379b78e5af2c2388255185fb19c214e997a`,
+  id `25cd0cc5-ee22-4913-9b6e-a005b43b788c`; producto reprocesado, antes
+  `…_20240913T184310.SAFE` con 0,004409 % nubes);
+  2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE.zip`
+  (1.221.675.040 bytes, SHA-256 `9786089017ebec4fc937ee38cd264f5bf7c35192561cb09421a2fc74478dbdb9`,
+  0,003543 %, id `00e2fc87-194f-4460-b2cc-708b32bacbeb`; alternativa del mismo
   día que LST: `S2A_MSIL2A_20240704T110621_...`, 0,003971 %);
-  2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE`
-  (0,002004 %, id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e`). Los SAFE se guardan
-  en `data/raw/sentinel2/` y comparten raw entre las ramas de NDVI y albedo.
+  2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE.zip`
+  (1.232.958.697 bytes, SHA-256 `5616706574d2928cca810afecc20a2e71807e2d2b4ee29d672c207edbc9ddde5`,
+  0,002004 %, id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e`). Los ZIP sin
+  descomprimir se guardan en `data/raw/sentinel2/` y comparten raw entre las
+  ramas de NDVI y albedo.
 - **INE:** tablas [31205](https://www.ine.es/jaxiT3/Tabla.htm?t=31205&L=0)
   (renta) y [31213](https://www.ine.es/jaxiT3/Tabla.htm?t=31213&L=0)
   (demográficos) del Atlas de distribución de renta de los hogares, provincia de

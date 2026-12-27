@@ -164,23 +164,22 @@
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | `python src/descarga_cnig.py` → 7/7 `OK` frente al manifest | ✅ (`3aa8557`, `b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `python src/descarga_catastro.py` → ZIP + Licencia `OK` (2/2) | ✅ (`5b42d59`) |
 | `feat/fuente-tcd-copernicus` | 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → `Raw de TCD completo y verificado frente al manifest.` (2/2) | ✅ (`3479702`) |
-| `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/` | 🔄 |
-| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/` | 🔄 |
+| `feat/fuente-sentinel2-ndvi` | Mejor pasada julio 2023/2024/2025 | 3 `.SAFE` `T30STG` en `raw/sentinel2/`; `python src/descarga_sentinel2.py` → `Raw de Sentinel-2 completo y verificado frente al manifest.` (3/3) | ✅ (`3a4c3c1`) |
+| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Reutiliza `raw/sentinel2/`; 3/3 `OK` frente al manifest de esta rama | ✅ (`fcfd7ef`) |
 | `feat/fuente-imperviousness-copernicus` | 2024 (época más cercana; sin 2025) | `python src/descarga_imperviousness.py --importar <fichero>` → `OK` frente al manifest | ✅ (`5735251` bytes, 1/1 `OK`) |
 | `feat/fuente-urban-atlas` | 2021 (`ES004L3_SEVILLA`, confirmada) | `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` frente al manifest | ✅ (`128373220` bytes, 1/1 `OK`) |
 
 **Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
 
-### Checklist de trabajo pendiente (para retomar mañana)
+### Cierre de la Actividad 2
 
-Estado al cierre de la sesión del 26/12/2026: **8 de 10 fuentes descargadas y verificadas** (LST, AEMET, INE, CNIG, Catastro, TCD, Urban Atlas, Imperviousness). **No queda TCD 2025**: consultado OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos (la serie termina en 2024, que se usa como época más cercana para 2025).
+Estado al cierre de la sesión del 27/12/2026: **10 de 10 fuentes descargadas y verificadas**. **No queda TCD 2025**: consultado OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos (la serie termina en 2024, que se usa como época más cercana para 2025).
 
-- [ ] **Sentinel-2 L2A — 3 ZIP, descarga única sin credenciales en el repo** (`https://browser.dataspace.copernicus.eu/`, sesión web):
-  - [ ] 2023: `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20240913T184310.SAFE` · id `25cd0cc5-ee22-4913-9b6e-a005b43b788c` · 0,004409 % nubes.
-  - [ ] 2024: `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE` · id `00e2fc87-194f-4460-b2cc-708b32bacbeb` · 0,003543 % nubes.
-  - [ ] 2025: `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE` · id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e` · 0,002004 % nubes.
-  - [ ] En `feat/fuente-sentinel2-ndvi` y `feat/fuente-albedo-sentinel2`: `python src/descarga_sentinel2.py --importar <zip>` para cada uno → `Raw de Sentinel-2 completo y verificado frente al manifest.` (3/3 en cada rama), actualizar fichas 9 y 10, commit + push de ambas ramas.
+- [x] **Sentinel-2 L2A — 3 ZIP, descarga única sin credenciales en el repo** (`https://browser.dataspace.copernicus.eu/`, sesión web), verificados 3/3 en ambas ramas (`feat/fuente-sentinel2-ndvi` `3a4c3c1`, `feat/fuente-albedo-sentinel2` `fcfd7ef`), fichas 9 y 10 actualizadas:
+  - [x] 2023: `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20241018T205536.SAFE.zip` · id `25cd0cc5-ee22-4913-9b6e-a005b43b788c` · 1.221.111.485 bytes · SHA-256 `736bd112bd260c31227f48bd29eb0379b78e5af2c2388255185fb19c214e997a` (reprocesado; antes `…_20240913T184310.SAFE`, 0,004409 % nubes).
+  - [x] 2024: `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE.zip` · id `00e2fc87-194f-4460-b2cc-708b32bacbeb` · 1.221.675.040 bytes · SHA-256 `9786089017ebec4fc937ee38cd264f5bf7c35192561cb09421a2fc74478dbdb9` · 0,003543 % nubes.
+  - [x] 2025: `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE.zip` · id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e` · 1.232.958.697 bytes · SHA-256 `5616706574d2928cca810afecc20a2e71807e2d2b4ee29d672c207edbc9ddde5` · 0,002004 % nubes.
 - [x] **Imperviousness Density (`feat/fuente-imperviousness-copernicus`)** — **cerrado**: tesela `E29N17` (`CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip`, 5.735.251 bytes, SHA-256 `a6afc4aa8900f2ba16c7b0598927fe5febdbbb8c77236d8f5cdbafe1525a1b9b`) descargada por WEkEO (`EO:EEA:DAT:HRL:IMP`, `year=2024` año único — un rango como `2021-2024` devuelve 0 resultados —, `resolution=10m`, `productType=Imperviousness Density`) e importada con `OK` 1/1. La tesela vecina `E28N17` devuelta por un bbox ampliado queda fuera del AOI estricto.
 - [x] **Urban Atlas (`feat/fuente-urban-atlas`)** — `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (id OData `205cd24b-6ba1-4414-9478-eb24dd97c388`) descargado e importado con `OK` 1/1: 128.373.220 bytes (= `ContentLength` de OData), SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`; ZIP con `.fgb` + `.xml` ISO19115 + leyendas; licencia EEA confirmada en el XML.
-- [ ] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas; verificar que los 4 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
-- [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; queda para cuando estén las 10 fuentes.
+- [x] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas; verificar que los 4 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
+- [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; las 10 fuentes ya están listas.

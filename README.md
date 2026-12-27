@@ -1,6 +1,6 @@
 # TFM Evolve
 
-**Estado:** ✅ Actividad 1 cerrada · 🔄 Actividad 2 en curso — Alineación de fuentes con las 3 fechas LST/AEMET (Sevilla)
+**Estado:** ✅ Actividad 1 cerrada · ✅ Actividad 2 cerrada — 10/10 fuentes alineadas y verificadas (Sevilla)
 
 ## Equipo
 
@@ -117,20 +117,20 @@ Resumen de **qué está verificado y qué falta**, común a todas las ramas: [`d
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | 7 ficheros `raw/cnig/`, `src/descarga_cnig.py` | ✅ verificado 7/7 (`b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf`, `src/descarga_catastro.py` | ✅ verificado 2/2 (`5b42d59`) |
 | `feat/fuente-tcd-copernicus` | Anual 2023 + 2024 (sin 2025) | `python src/descarga_tcd.py` → 2/2 `OK` (`3479702`) | ✅ descargado y verificado |
-| `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo | 🔄 pendiente descarga única |
-| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/` | 🔄 pendiente descarga única |
+| `feat/fuente-sentinel2-ndvi` | Mejor pasada de cada julio (`T30STG`) | 3 `.SAFE` compartidos con albedo, `src/descarga_sentinel2.py`, ficha 9 | ✅ descargado y verificado 3/3 (`3a4c3c1`) |
+| `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/`, `src/descarga_sentinel2.py`, ficha 10 | ✅ descargado y verificado 3/3 (`fcfd7ef`) |
 | `feat/fuente-imperviousness-copernicus` | Edición 2024 (época más cercana; sin 2025) | `CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip` (5.735.251 bytes), `src/descarga_imperviousness.py`, ficha 6 | ✅ descargado y verificado 1/1 |
 | `feat/fuente-urban-atlas` | Edición 2021 (`ES004L3_SEVILLA`, confirmada) | `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (128.373.220 bytes), `src/descarga_urban_atlas.py`, ficha 7 | ✅ descargado y verificado 1/1 |
 
 Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
 
-### Pendiente para terminar la alineación (continuar mañana)
+### Cierre de la Actividad 2 (10/10)
 
 1. **No queda TCD 2025**: verificado en OData el 25/12/2026 (`CLMS_HRLVLCC_TCD_S2025*` → 0 productos); la serie anual termina en 2024 y se documenta 2024 como época más cercana para el verano de 2025. TCD está **cerrado** (2023 + 2024, 2/2 `OK`).
-2. **Sentinel-2 L2A (`feat/fuente-sentinel2-ndvi`, `feat/fuente-albedo-sentinel2`)**: descargar **una sola vez** desde https://browser.dataspace.copernicus.eu/ los 3 ZIP de mejor pasada de cada julio sobre `T30STG` (nombres e IDs exactos en [`data/notas.md`](./data/notas.md) §3 y en el checklist de [`specs_TODO.md`](./specs_TODO.md)); importar y verificar en ambas ramas con `python src/descarga_sentinel2.py --importar <zip>` y actualizar las fichas 9 y 10.
+2. **Sentinel-2 L2A (`feat/fuente-sentinel2-ndvi`, `feat/fuente-albedo-sentinel2`)**: **cerrado** — 3 ZIP `.SAFE` de mejor pasada de cada julio sobre `T30STG`, descarga única desde CDSE compartida por ambas ramas: 2023 `…_20241018T205536.SAFE.zip` (1.221.111.485 bytes, SHA-256 `736bd112bd260c31227f48bd29eb0379b78e5af2c2388255185fb19c214e997a`, producto reprocesado, mismo id `25cd0cc5-ee22-4913-9b6e-a005b43b788c`), 2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE.zip` (1.221.675.040 bytes, `9786089017ebec4fc937ee38cd264f5bf7c35192561cb09421a2fc74478dbdb9`), 2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE.zip` (1.232.958.697 bytes, `5616706574d2928cca810afecc20a2e71807e2d2b4ee29d672c207edbc9ddde5`). 3/3 `OK` en ambas ramas, fichas 9 y 10 actualizadas.
 3. **Imperviousness (`feat/fuente-imperviousness-copernicus`)**: **cerrado** — vía WEkEO (`EO:EEA:DAT:HRL:IMP`, `year=2024` año único, `resolution=10m`, `productType=Imperviousness Density`), tesela `E29N17`: `CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip` importado con `OK` 1/1 (5.735.251 bytes, SHA-256 `a6afc4aa8900f2ba16c7b0598927fe5febdbbb8c77236d8f5cdbafe1525a1b9b`). La tesela vecina `E28N17` que devolvió WEkEO queda fuera del AOI estricto.
 4. **Urban Atlas (`feat/fuente-urban-atlas`)**: **cerrado** — `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` descargado e importado con `OK` 1/1 (128.373.220 bytes = `ContentLength` OData; SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`); licencia EEA confirmada en el `.xml` ISO19115 del ZIP.
-5. **Cierre de la Actividad 2**: queda solo Sentinel-2 (NDVI y Albedo, 3 `.SAFE` compartidos); re-sincronizar los 4 docs comunes en las 10 ramas, comprobar `git status` sin raw/`.env`/credenciales, y **solo entonces** plantear el merge a `DEV` si el grupo lo autoriza explícitamente (hoy no hay merge).
+5. **Merge a `DEV`**: **NO hacerlo sin instrucción explícita del grupo**. Las 10 ramas quedan pushadas y con los 4 docs comunes idénticos; la integración la ordena el responsable del repositorio.
 
 Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarga_<fuente>.py` → actualizar `data/raw/raw_manifest.csv` y la ficha **solo en su rama** → re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas → `git add` + commit + push de esa rama.
 
