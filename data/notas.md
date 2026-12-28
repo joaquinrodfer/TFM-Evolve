@@ -9,8 +9,7 @@ de cada fuente están en [`docs/fichas_fuentes_islas_de_calor.md`](../docs/ficha
 
 - `raw/`: ficheros originales, sin transformar, uno por fuente. **No se suben** a
   GitHub (solo se versiona `raw/raw_manifest.csv`).
-  - Landsat: `raw/lst-landsat/<scene_id>/` (o `raw/<scene_id>/` en ramas anteriores
-    al refactor por fuente).
+  - Landsat: `raw/lst-landsat/<scene_id>/` (prefijo `lst-landsat/` para especificar sensor y fuente).
   - Resto de fuentes: `raw/<fuente>/` (`cnig/`, `catastro/`, `tcd/`, `ine/`,
     `aemet/`, `sentinel2/`). AEMET añade `raw/aemet/<YYYYMMDD>/` para los tres días
     alineados con Landsat.
@@ -125,7 +124,7 @@ Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce
 
 `raw/raw_manifest.csv` tiene las columnas `scene_id, banda, fichero, bytes,
 sha256, fuente, ruta`. `ruta` es relativa a `data/raw/`; `scene_id` y `banda`
-solo se rellenan en Landsat. Para comprobar todo el raw desde la raíz del repo:
+solo se rellenan en Landsat. El manifest es comun a las 10 ramas y cubre el raw de las 10 fuentes, pero cada rama tiene físicamente solo su carpeta; para verificar la fuente activa, filtrar por su `fuente` (o usar `src/descarga_<fuente>.py` / `scripts/raw_por_rama.py`). Si se comprueba todo el manifest sin filtrar, las filas de otras fuentes aparecerán como ausentes en esta rama.
 
 ```python
 import csv, hashlib
