@@ -21,7 +21,7 @@ No se mergea ninguna rama hasta recibir instrucción explícita del grupo.
 | **Albedo derivado de Sentinel-2** | Reflectividad/albedo de superficies (0–1) | Misma pasada que NDVI: 30/07/2023, 09/07/2024, 31/07/2025 | Reutiliza los 3 ZIP verificados de `raw/sentinel2/`, 3/3 `OK` en su rama | Albedo (fórmula de Liang) a partir de las bandas Sentinel-2 |
 
 Detalles de cada fuente: [`fichas_fuentes_islas_de_calor.md`](./fichas_fuentes_islas_de_calor.md) (ficha de cada fuente),
-[`../data/notas.md`](../data/notas.md) (muestra, alineación y verificación) y `data/raw/raw_manifest.csv` (solo las filas de la fuente de esta rama).
+[`../data/notas.md`](../data/notas.md) (muestra, alineación y verificación) y `data/raw/raw_manifest.csv` (manifest común a las 10 ramas).
 Nota sobre TCD: consultado el OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos; la serie termina en 2024 y se usa 2024 como época más cercana para 2025.
 
 ## 2. Fuentes pendientes (0)
@@ -30,8 +30,8 @@ Todas las fuentes están descargadas y verificadas frente a su manifest. Queda l
 
 ## 3. Verificación y sincronización
 
-Para comprobar el raw de una rama frente a su `data/raw/raw_manifest.csv`, usar el fragmento de la sección 4 de [`../data/notas.md`](../data/notas.md).
+Para comprobar el raw de la rama activa frente al manifest común `data/raw/raw_manifest.csv` (filtrar por su fuente, p. ej. con su `src/descarga_<fuente>.py`), usar el fragmento de la sección 4 de [`../data/notas.md`](../data/notas.md).
 
-**Comunes e idénticos en las 10 ramas** `feat/fuente-*`: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md` y el resto de ficheros compartidos no pertenecientes a `data/raw/` ni a `src/`.
-**Propios de cada rama** (para poder manipularla por separado): `data/raw/raw_manifest.csv` (solo las filas de su fuente), el raw local (gitignored) y `src/descarga_<fuente>.py` (o pipeline LST).
-Cada vez que se cierre una fuente: importar y verificar hashes en su rama → actualizar manifest y ficha → re-sincronizar los documentos comunes en las 10 ramas → commit y push de esa rama.
+**Comunes e idénticos en las 10 ramas** `feat/fuente-*`: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md`, `data/raw/raw_manifest.csv` (manifest completo de las 10 fuentes) y `scripts/raw_por_rama.py`.
+**Propio de cada rama** (para manipularla por separado): una única carpeta de raw dentro de `data/raw/` (la de su fuente; el resto se conserva en caché local fuera del repo) y `src/descarga_<fuente>.py` (o pipeline LST).
+Cada vez que se cierre una fuente: importar y verificar hashes en su rama → actualizar manifest y ficha → re-sincronizar los ficheros comunes en las 10 ramas → commit y push de esa rama. Para cambiar de rama con un solo árbol de trabajo: `python scripts/raw_por_rama.py --cache <ruta>` intercambia la carpeta de raw activa.
