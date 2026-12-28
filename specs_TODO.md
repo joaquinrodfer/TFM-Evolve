@@ -149,8 +149,8 @@
 
 1. Si la fuente no tiene esos días exactos, coger la **época más cercana** y documentar la desviación en `data/notas.md` y en la ficha de la fuente.
 2. Sentinel-2 (NDVI y albedo): **mejor pasada limpia de cada julio** sobre `T30STG`, descargada una sola vez y compartida por ambas ramas.
-3. Cada `src/descarga_<fuente>.py`, su raw local y su `data/raw/raw_manifest.csv` viven **solo en la rama `feat/fuente-*` correspondiente**.
-4. `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
+3. Cada `src/descarga_<fuente>.py` y una única carpeta de raw en `data/raw/` (la de su fuente) viven **solo en su rama `feat/fuente-*`**; `data/raw/raw_manifest.csv` (completo) y `scripts/raw_por_rama.py` son **comunes a las 10 ramas**.
+4. `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md`, `data/raw/raw_manifest.csv` y `scripts/raw_por_rama.py` son **comunes e idénticos en las 10 ramas**, actualizados con todo lo hecho hasta el momento.
 5. **No se mergea** ninguna rama hasta tener todas las fuentes; se trabaja desde `origin/DEV` sin push salvo instrucción.
 6. **Sin credenciales en el repo**: no se crea `.env` con usuario/contraseña de CDSE; la descarga de TCD y Sentinel-2 se hace una vez desde el navegador y se coloca el fichero en `data/raw/`.
 
@@ -169,7 +169,7 @@
 | `feat/fuente-imperviousness-copernicus` | 2024 (época más cercana; sin 2025) | `python src/descarga_imperviousness.py --importar <fichero>` → `OK` frente al manifest | ✅ (`5735251` bytes, 1/1 `OK`) |
 | `feat/fuente-urban-atlas` | 2021 (`ES004L3_SEVILLA`, confirmada) | `python src/descarga_urban_atlas.py --importar <fichero>` → `OK` frente al manifest | ✅ (`128373220` bytes, 1/1 `OK`) |
 
-**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` son idénticos; cada rama contiene únicamente su propio script, su raw local y sus filas de manifest; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
+**Aceptación común:** en las 10 ramas, `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md`, `data/raw/raw_manifest.csv` y `scripts/raw_por_rama.py` son idénticos; cada rama contiene físicamente solo su carpeta de raw y su propio script; `git status` sin raw, `.env` ni credenciales; hashes verificados con el fragmento de la sección 4 de `data/notas.md`.
 
 ### Cierre de la Actividad 2
 
@@ -181,5 +181,5 @@ Estado al cierre de la sesión del 27/12/2026: **10 de 10 fuentes descargadas y 
   - [x] 2025: `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE.zip` · id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e` · 1.232.958.697 bytes · SHA-256 `5616706574d2928cca810afecc20a2e71807e2d2b4ee29d672c207edbc9ddde5` · 0,002004 % nubes.
 - [x] **Imperviousness Density (`feat/fuente-imperviousness-copernicus`)** — **cerrado**: tesela `E29N17` (`CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip`, 5.735.251 bytes, SHA-256 `a6afc4aa8900f2ba16c7b0598927fe5febdbbb8c77236d8f5cdbafe1525a1b9b`) descargada por WEkEO (`EO:EEA:DAT:HRL:IMP`, `year=2024` año único — un rango como `2021-2024` devuelve 0 resultados —, `resolution=10m`, `productType=Imperviousness Density`) e importada con `OK` 1/1. La tesela vecina `E28N17` devuelta por un bbox ampliado queda fuera del AOI estricto.
 - [x] **Urban Atlas (`feat/fuente-urban-atlas`)** — `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (id OData `205cd24b-6ba1-4414-9478-eb24dd97c388`) descargado e importado con `OK` 1/1: 128.373.220 bytes (= `ContentLength` de OData), SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`; ZIP con `.fgb` + `.xml` ISO19115 + leyendas; licencia EEA confirmada en el XML.
-- [x] **Revisión final de la Actividad 2**: re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas; verificar que los 4 ficheros son idénticos y que cada rama tiene solo su script/raw/manifest; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
+- [x] **Revisión final de la Actividad 2**: re-sincronizar los ficheros comunes (incluidos `data/raw/raw_manifest.csv` y `scripts/raw_por_rama.py`) en las 10 ramas; verificar que son idénticos y que cada rama tiene físicamente solo su carpeta de raw y su script; comprobar ausencia de raw, `.env` y credenciales; push de las 10 ramas.
 - [ ] **Merge a `DEV`**: NO hacerlo sin instrucción explícita del grupo; las 10 fuentes ya están listas.
