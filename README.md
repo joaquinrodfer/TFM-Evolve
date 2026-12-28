@@ -104,6 +104,7 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 | 2026-12-25 | Descarga de CDSE una sola vez desde el navegador, **sin `.env` de credenciales** | El usuario se ha logado en CDSE pero no quiere guardar contraseña en el repo | `OData` público para localizar productos; descarga manual única a `data/raw/`; verificación por SHA-256 |
 | 2026-12-25 | CNIG requiere reCAPTCHA manual; se documentan versiones actual y históricas | El Centro de Descargas bloquea la descarga automatizada | `src/descarga_cnig.py --extraer <zip>` extrae y verifica los 7 hashes del manifest |
 | 2026-12-28 | Cada rama `feat/fuente-*` tiene físicamente una sola carpeta de raw en `data/raw/` (la de su fuente); `raw_manifest.csv` vuelve a ser común a las 10 ramas | Permite manipular cada fuente por separado sin interferencias del raw de otras | `scripts/raw_por_rama.py` intercambia la carpeta activa con una caché local fuera del repo (`--cache` / `UHI_RAW_CACHE`); prefijo Landsat canónico `lst-landsat/` |
+| 2026-12-28 | AEMET y LST Landsat no tienen raw local en esta máquina: AEMET requiere `AEMET_API_KEY` (`.env` local) y LST se descarga de EarthExplorer; otro compañero hará ambas descargas y luego se aplicará el mismo reparto por rama | El manifest ya tiene sus 14 + 12 hashes, pero el raw es gitignored y checkout no lo restaura | Pendiente: verificar `python scripts/raw_por_rama.py --cache <ruta>` en `feat/fuente-aemet` y `feat/fuente-lst-landsat` cuando estén descargados; sin merge sin instrucción |
 
 ## Actividad 2 — Estado de fuentes y ramas
 
@@ -112,8 +113,8 @@ Resumen de **qué está verificado y qué falta**, común a todas las ramas: [`d
 
 | Rama | Alineación | Raw local / script | Estado |
 |---|---|---|---|
-| `feat/fuente-lst-landsat` | Exacta (3 días) | 3 escenas `202034`, `raw/lst-landsat/<scene_id>/` | ✅ descargado y pipeline en `src/lst_landsat/` |
-| `feat/fuente-aemet` | Exacta (3 días) | `raw/aemet/<YYYYMMDD>/` + 8 JSON, `src/aemet/download.py` | ✅ descargado (`9349bf9`) |
+| `feat/fuente-lst-landsat` | Exacta (3 días) | 3 escenas `202034`, `raw/lst-landsat/<scene_id>/` | ⌛ raw local pendiente (otro compañero, EarthExplorer); pipeline en `src/lst_landsat/` |
+| `feat/fuente-aemet` | Exacta (3 días) | `raw/aemet/<YYYYMMDD>/` + 8 JSON, `src/descarga_aemet.py` | ⌛ raw local pendiente (otro compañero; requiere `AEMET_API_KEY` en `.env` local) |
 | `feat/fuente-ine-poblacion-renta` | Anual 2023/2024/2025 | `raw/ine/seccionado_{2023,2024,2025}.zip` + CSV | ✅ descargado (`789e1f6`) |
 | `feat/fuente-limite-municipal-cnig` | Vigente 26/11/2026 (históricos 23/24 pendientes) | 7 ficheros `raw/cnig/`, `src/descarga_cnig.py` | ✅ verificado 7/7 (`b85317b`) |
 | `feat/fuente-catastro-edificios` | Vigente 21/08/2026 | `A.ES.SDGC.BU.41900.zip` + `Licencia.pdf`, `src/descarga_catastro.py` | ✅ verificado 2/2 (`5b42d59`) |
@@ -122,6 +123,8 @@ Resumen de **qué está verificado y qué falta**, común a todas las ramas: [`d
 | `feat/fuente-albedo-sentinel2` | Misma pasada que NDVI | Hereda `raw/sentinel2/`, `src/descarga_sentinel2.py`, ficha 10 | ✅ descargado y verificado 3/3 (`fcfd7ef`) |
 | `feat/fuente-imperviousness-copernicus` | Edición 2024 (época más cercana; sin 2025) | `CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip` (5.735.251 bytes), `src/descarga_imperviousness.py`, ficha 6 | ✅ descargado y verificado 1/1 |
 | `feat/fuente-urban-atlas` | Edición 2021 (`ES004L3_SEVILLA`, confirmada) | `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (128.373.220 bytes), `src/descarga_urban_atlas.py`, ficha 7 | ✅ descargado y verificado 1/1 |
+
+**Pendiente de raw local (2/10):** AEMET y LST Landsat no están descargados en esta máquina (el manifest sí guarda sus 14 + 12 hashes). AEMET requiere `AEMET_API_KEY` en un `.env` local sin versionar y LST se obtiene de EarthExplorer; **otro compañero hará ambas descargas**. Cuando estén disponibles, en cada rama se ejecuta `python scripts/raw_por_rama.py --cache <ruta>` para dejar solo su carpeta en `data/raw/` y verificar hashes frente al manifest común, igual que en las otras 8 ramas.
 
 Documentación **común e idéntica en las 10 ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md`, `data/raw/raw_manifest.csv` (manifest completo) y `scripts/raw_por_rama.py`. Propio de cada rama: una única carpeta de raw en `data/raw/` y `src/descarga_<fuente>.py` (o pipeline LST).
 
