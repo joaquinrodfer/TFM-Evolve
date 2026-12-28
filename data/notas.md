@@ -124,7 +124,7 @@ Con el AOI (misma caja lon/lat reproyectada a UTM 29N) cada escena produce
 
 `raw/raw_manifest.csv` tiene las columnas `scene_id, banda, fichero, bytes,
 sha256, fuente, ruta`. `ruta` es relativa a `data/raw/`; `scene_id` y `banda`
-solo se rellenan en Landsat. El manifest es comun a las 10 ramas y cubre el raw de las 10 fuentes, pero cada rama tiene físicamente solo su carpeta; para verificar la fuente activa, filtrar por su `fuente` (o usar `src/descarga_<fuente>.py` / `scripts/raw_por_rama.py`). Si se comprueba todo el manifest sin filtrar, las filas de otras fuentes aparecerán como ausentes en esta rama.
+solo se rellenan en Landsat. El manifest es común a las 10 ramas y cubre el raw de las 10 fuentes, pero cada rama tiene físicamente solo su carpeta; para verificar la fuente activa, filtrar por su `fuente` (o usar `src/descarga_<fuente>.py` / `scripts/raw_por_rama.py`). Si se comprueba todo el manifest sin filtrar, las filas de otras fuentes aparecerán como ausentes en esta rama. Además, en esta máquina el raw local de `aemet/` (14 filas; `AEMET_API_KEY` en `.env` local para `src/descarga_aemet.py`) y `lst-landsat/` (12 filas; EarthExplorer) no está descargado: otro compañero lo descargará y entonces se aplica el mismo reparto por rama (`scripts/raw_por_rama.py`).
 
 ```python
 import csv, hashlib

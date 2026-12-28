@@ -24,9 +24,14 @@ Detalles de cada fuente: [`fichas_fuentes_islas_de_calor.md`](./fichas_fuentes_i
 [`../data/notas.md`](../data/notas.md) (muestra, alineación y verificación) y `data/raw/raw_manifest.csv` (manifest común a las 10 ramas).
 Nota sobre TCD: consultado el OData de CDSE el 25/12/2026, `CLMS_HRLVLCC_TCD_S2025*` sobre `E29N17` devuelve 0 productos; la serie termina en 2024 y se usa 2024 como época más cercana para 2025.
 
-## 2. Fuentes pendientes (0)
+## 2. Raw local pendiente (2 de 10: AEMET y LST Landsat)
 
-Todas las fuentes están descargadas y verificadas frente a su manifest. Queda la revisión final y, si el grupo lo autoriza explícitamente, el merge a `DEV`.
+El manifest cubre las 10 fuentes y los hashes ya se verificaron en su día, pero en esta máquina **no están descargados** los ficheros raw de `aemet/` (14 filas, 904.632 bytes) ni de `lst-landsat/` (12 filas, 335.391.883 bytes). El raw está gitignored: hacer checkout no lo restaura.
+
+- **AEMET**: `python src/descarga_aemet.py` en `feat/fuente-aemet`; requiere `AEMET_API_KEY` en un `.env` local (nunca versionado), solicitada en https://opendata.aemet.es/centrodedescargas/altaUsuario.
+- **LST Landsat**: 3 escenas `LC08_L2SP_202034_*` (4 ficheros cada una) desde EarthExplorer a `data/raw/lst-landsat/<scene_id>/` en `feat/fuente-lst-landsat`, según `data/notas.md`.
+
+**Un compañero se encargará de descargar ambos raws.** Una vez disponibles, se aplica a esas dos ramas el mismo procedimiento que a las anteriores: `python scripts/raw_por_rama.py --cache <ruta>` deja solo su carpeta en `data/raw/` y verifica sus filas contra el manifest común; luego commit/push si cambia algún fichero común. Sin merge a `DEV` sin instrucción explícita del grupo.
 
 ## 3. Verificación y sincronización
 
