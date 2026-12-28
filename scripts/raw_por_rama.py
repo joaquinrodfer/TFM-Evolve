@@ -52,7 +52,10 @@ def filas_fuente(fuente):
         return [r for r in csv.DictReader(f) if r["fuente"] == fuente]
 
 
-def verificar(fuente):
+def verificar(fuente, carpeta=None):
+    if carpeta and not (RAW / carpeta).is_dir():
+        print("SIN RAW LOCAL (pendiente de descarga):", fuente, "- ver README.md / docs/estado_fuentes.md")
+        return False
     filas = filas_fuente(fuente)
     if not filas:
         print("Manifest: sin filas para", fuente)
@@ -89,7 +92,7 @@ def main():
             print("FUERA DE RAMA:", p.name + "/")
         estado = "EN RAMA" if esperada.is_dir() else "SIN RAW LOCAL"
         print(estado + ":", carpeta + "/")
-        verificar(fuente)
+        verificar(fuente, carpeta)
         return
 
     for p in fuera:
@@ -105,7 +108,7 @@ def main():
     actuales = sorted(p.name for p in RAW.iterdir() if p.is_dir())
     if actuales not in ([], [carpeta]):
         raise SystemExit(f"Estado inesperado en data/raw/: {actuales}")
-    verificar(fuente)
+    verificar(fuente, carpeta)
 
 
 if __name__ == "__main__":
