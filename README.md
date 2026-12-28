@@ -103,6 +103,7 @@ Una fila = un píxel de 30×30 m. Pandas no guarda unidades en el `dtype`, así 
 | 2026-12-25 | Cada `src/descarga_<fuente>.py` vive **solo** en su rama; raw y `raw_manifest.csv` tampoco son comunes | Cada fuente tiene su propio script, ficheros y hashes; se fusionarán al cerrar | `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` se sincronizan idénticos en las 10 ramas; sin merge hasta el final |
 | 2026-12-25 | Descarga de CDSE una sola vez desde el navegador, **sin `.env` de credenciales** | El usuario se ha logado en CDSE pero no quiere guardar contraseña en el repo | `OData` público para localizar productos; descarga manual única a `data/raw/`; verificación por SHA-256 |
 | 2026-12-25 | CNIG requiere reCAPTCHA manual; se documentan versiones actual y históricas | El Centro de Descargas bloquea la descarga automatizada | `src/descarga_cnig.py --extraer <zip>` extrae y verifica los 7 hashes del manifest |
+| 2026-12-28 | Cada rama `feat/fuente-*` tiene físicamente una sola carpeta de raw en `data/raw/` (la de su fuente); `raw_manifest.csv` vuelve a ser común a las 10 ramas | Permite manipular cada fuente por separado sin interferencias del raw de otras | `scripts/raw_por_rama.py` intercambia la carpeta activa con una caché local fuera del repo (`--cache` / `UHI_RAW_CACHE`); prefijo Landsat canónico `lst-landsat/` |
 
 ## Actividad 2 — Estado de fuentes y ramas
 
@@ -122,7 +123,7 @@ Resumen de **qué está verificado y qué falta**, común a todas las ramas: [`d
 | `feat/fuente-imperviousness-copernicus` | Edición 2024 (época más cercana; sin 2025) | `CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip` (5.735.251 bytes), `src/descarga_imperviousness.py`, ficha 6 | ✅ descargado y verificado 1/1 |
 | `feat/fuente-urban-atlas` | Edición 2021 (`ES004L3_SEVILLA`, confirmada) | `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` (128.373.220 bytes), `src/descarga_urban_atlas.py`, ficha 7 | ✅ descargado y verificado 1/1 |
 
-Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`. Documentación **propia de cada rama**: `docs/fichas_fuentes_islas_de_calor.md`, `src/descarga_<fuente>.py`, `data/raw/raw_manifest.csv` y el raw local.
+Documentación **común e idéntica en las 10 ramas**: `README.md`, `specs_TODO.md`, `data/notas.md`, `docs/estado_fuentes.md`, `docs/fichas_fuentes_islas_de_calor.md`, `data/raw/raw_manifest.csv` (manifest completo) y `scripts/raw_por_rama.py`. Propio de cada rama: una única carpeta de raw en `data/raw/` y `src/descarga_<fuente>.py` (o pipeline LST).
 
 ### Cierre de la Actividad 2 (10/10)
 
@@ -132,7 +133,7 @@ Documentación **común a todas las ramas**: `README.md`, `specs_TODO.md`, `data
 4. **Urban Atlas (`feat/fuente-urban-atlas`)**: **cerrado** — `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip` descargado e importado con `OK` 1/1 (128.373.220 bytes = `ContentLength` OData; SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`); licencia EEA confirmada en el `.xml` ISO19115 del ZIP.
 5. **Merge a `DEV`**: **NO hacerlo sin instrucción explícita del grupo**. Las 10 ramas quedan pushadas y con los 4 docs comunes idénticos; la integración la ordena el responsable del repositorio.
 
-Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarga_<fuente>.py` → actualizar `data/raw/raw_manifest.csv` y la ficha **solo en su rama** → re-sincronizar `README.md`, `specs_TODO.md`, `data/notas.md` y `docs/estado_fuentes.md` en las 10 ramas → `git add` + commit + push de esa rama.
+Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarga_<fuente>.py` → actualizar `data/raw/raw_manifest.csv` (común) y su ficha → re-sincronizar los ficheros comunes en las 10 ramas → `git add` + commit + push de esa rama. Para trabajar rama por rama con un solo árbol: `python scripts/raw_por_rama.py --cache <ruta>` deja en `data/raw/` solo la carpeta de la rama activa y mantiene las demás en caché local.
 
 ## Estructura del repositorio
 
@@ -150,7 +151,7 @@ Cada vez que se cierre una fuente: importar/verificar hashes con su `src/descarg
 │   ├── raw/                        # Original local, NO versionado (por fuente, en su rama)
 │   │   ├── lst-landsat/<scene_id>/ # 4 capas por escena (ST_B10, ST_QA, QA_PIXEL, MTL)
 │   │   ├── cnig/, catastro/, tcd/, ine/, aemet/, sentinel2/
-│   │   └── raw_manifest.csv        # Tamaño y SHA-256 (solo en la rama de cada fuente)
+│   │   └── raw_manifest.csv        # Tamaño y SHA-256 (común a las 10 ramas)
 │   └── silver/                     # Salida limpia (CSV, GeoTIFFs, GeoJSON)
 │       └── notas.md                # Significado de `motivo_descarte` y salidas
 ├── docs/
