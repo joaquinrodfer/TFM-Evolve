@@ -13,14 +13,13 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 | 5 | AEMET OpenData | Temperatura del aire | Sí (descargado, sin procesar) | Confirmado (10/12/2026) |
 | 6 | Imperviousness Density (Copernicus) | Sellado del suelo | No | No probado (ampliación) |
 | 7 | Urban Atlas (Copernicus) | Uso del suelo | No | No probado (ampliación) |
-| 8 | Catastro INSPIRE | Edificios | No | No probado (ampliación) |
+| 8 | Catastro INSPIRE | Edificios | Sí (descargado, sin procesar) | Confirmado (25/12/2026, sin login) |
 | 9 | Sentinel-2 L2A | NDVI | No | No probado (ampliación) |
 | 10 | Albedo derivado de Sentinel-2 | Reflectividad de superficies | No | No probado (ampliación) |
 | 11 | MODIS MOD11A1/MYD11A1 | LST a 1 km | No | No probado (descartada) |
 | 12 | ECOSTRESS ECO_L2T_LSTE | LST a 70 m | No | No probado (descartada) |
 
 ---
-
 ## 1. LST diurna (Landsat 8/9 Collection 2 Level-2, USGS)
 
 - **Origen y acceso.** USGS/NASA, dataset `Landsat 8-9 OLI/TIRS C2 L2`, vía [EarthExplorer](https://earthexplorer.usgs.gov/) (cuenta gratuita). Descarga manual con *Select Files* de `ST_B10`, `ST_QA`, `QA_PIXEL` y `MTL.txt` (GeoTIFF y texto). Fecha de acceso: 01/12/2026. Pasos y hashes SHA-256 de los 12 ficheros: [`data/notas.md`](../data/notas.md) y [`raw_manifest.csv`](../data/raw/raw_manifest.csv).
@@ -28,23 +27,20 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 - **Protección y privacidad.** Imágenes de superficie, sin datos personales. Credenciales y URLs firmadas fuera del repo.
 - **Frecuencia y cobertura.** Revisita de 16 días por satélite (~8 combinando Landsat 8 y 9); global; Landsat 8 desde 2013. Muestra: 04/07/2023, 22/07/2024 y 09/07/2025, path 202 / row 034, adquisición a las 11:02 UTC. Sirve para comparar veranos, no para series diarias.
 - **Granularidad y variables.** Fila = un píxel de 30 m en una escena y fecha; identificador `(scene_id, fila, col)`; CRS EPSG:32629. `ST_B10`: LST en DN `uint16` (sin dato = 0), `K = DN·0,00341802 + 149,0`. `ST_QA`: incertidumbre `int16` (sin dato = −9999), `K = DN·0,01`. `QA_PIXEL`: bits de relleno, nube, sombra, cirro, nieve y agua. La banda térmica nativa es de 100 m, remuestreada a 30 m. LST no es temperatura del aire.
-
 ## 2. Límite municipal (CNIG / IGN)
 
-- **Origen y acceso.** Base de Datos de Divisiones Administrativas de España (BDDAE), producto "Límites municipales, provinciales y autonómicos" del [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos). Descarga manual del Shapefile "Límites y Unidades Administrativas Actuales" (157 MB, versión del 28/07/2026), en `data/raw/cnig/`. Fecha de acceso: 06/12/2026. Capa usada: `recintos_municipales_inspire_peninbal_etrs89` (8.132 municipios). El zip incluye también líneas límite, Canarias (WGS84), un `Leeme` y los metadatos XML.
+- **Origen y acceso.** Base de Datos de Divisiones Administrativas de España (BDDAE), producto "Límites municipales, provinciales y autonómicos" del [Centro de Descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos). Descarga manual del Shapefile "Límites y Unidades Administrativas Actuales" (158,83 MB, versión del 26/11/2026), en `data/raw/cnig/`. La descarga directa está protegida con reCAPTCHA: no exige cuenta, pero impide automatizarla sin intervención humana (el portal ofrece además inicio de sesión para gestionar la cesta). Fecha de acceso: 06/12/2026. Capa usada: `recintos_municipales_inspire_peninbal_etrs89` (8.132 municipios). El zip incluye también líneas límite, Canarias (WGS84), un `Leeme` y los metadatos XML. Preparación y verificación de hashes en [`src/descarga_cnig.py`](../src/descarga_cnig.py).
 - **Condiciones de uso.** Licencia de uso de la Orden FOM/2807/2015, compatible con CC BY 4.0, con obligación de reconocer la autoría ([página del producto](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos), apartado "Licencia y reconocimiento"; [condiciones del IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf)). Permite uso, transformación, redistribución y publicación de muestras con atribución. Fórmula: "CC-BY 4.0 ign.es" si no se modifica y "Obra derivada de BDLJE CC-BY 4.0 ign.es" si se genera un producto nuevo.
 - **Protección y privacidad.** Límites administrativos, sin datos personales.
-- **Frecuencia y cobertura.** El producto se ofrece en versión actual y en versiones históricas (2023 y 2024). Cobertura de toda España en un solo fichero, sin descarga por municipio. La geometría responde a los títulos inscritos en el Registro Central de Cartografía y tiene una incertidumbre de unos 40 m; basta para recortar un área urbana de ~8×8 km, pero el borde no es exacto.
+- **Frecuencia y cobertura.** El producto se ofrece en versión actual (Shapefile, GML y GeoPackage, del 26/11/2026) y en versiones históricas **2023 y 2024 solo en GeoPackage** (218,52 y 222,71 MB, fechadas el 01/01/2023 y 01/01/2024), que son las épocas más cercanas a las tres escenas de Landsat/AEMET; conviene tener presente que un límite administrativo **no es una observación fechada** y que la muestra del manifest es la versión actual en Shapefile. Cobertura de toda España en un solo fichero, sin descarga por municipio. La geometría responde a los títulos inscritos en el Registro Central de Cartografía y tiene una incertidumbre de unos 40 m; basta para recortar un área urbana de ~8×8 km, pero el borde no es exacto.
 - **Granularidad y variables.** Fila = un recinto municipal (polígono). Campos: `INSPIREID`, `COUNTRY`, `NATLEV`, `NATLEVNAME`, `NATCODE`, `NAMEUNIT`, `CODNUT1`, `CODNUT2`, `CODNUT3`, todos de texto. Sevilla: un único registro con `NAMEUNIT` = Sevilla y `NATCODE` = 34014141091 (los cinco últimos dígitos, 41091, son el código INE). CRS ETRS89 en grados (EPSG:4258), leído del `.prj`; se reproyecta al CRS del ráster.
-
 ## 3. Tree Cover Density (Copernicus HRL)
 
 - **Origen y acceso.** Copernicus Land Monitoring Service, High Resolution Layer Tree Cover Density, capa anual de 10 m ("TCD 10m Yearly, 2018-present"). Descarga manual desde el [Copernicus Browser](https://browser.dataspace.copernicus.eu/) del Copernicus Data Space Ecosystem, con sesión iniciada en una cuenta gratuita, buscando productos sobre Sevilla y descargando la tesela. La web del propio CLMS (land.copernicus.eu) devolvió un error 503 el 06/12/2026 y no se pudo usar. Fecha de acceso: 06/12/2026 (12:10). Fichero en `data/raw/tcd/`: `CLMS_HRLVLCC_TCD_S2024_R10m_E29N17_03035_V01_R00.zip` (46,3 MB), que contiene el GeoTIFF, el XML de metadatos y las leyendas. Documentación de la capa: [Copernicus Data Space](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/clms/land-cover-and-land-use-mapping/tree-cover-and-forests/tree-cover-density/tree-cover-density/clms_vlcc_tree-cover-density_europe_10m_yearly_v1.html).
 - **Condiciones de uso.** Acceso completo, abierto y gratuito según el Reglamento (UE) 1159/2013, en los términos que recoge el propio metadato del fichero descargado: citar la fuente al comunicar o distribuir los datos, no dar la impresión de respaldo oficial de la Unión, indicar claramente si los datos se han adaptado o modificado, y reconocer que los datos se produjeron "con financiación de la Unión Europea"; los datos siguen siendo propiedad de la UE. La documentación de Copernicus Data Space añade que los productos son gratuitos y utilizables para cualquier fin. Permite uso, transformación y publicación de muestras con esa atribución; una muestra modificada debe indicarlo.
 - **Protección y privacidad.** Ráster de cobertura arbórea, sin datos personales.
-- **Frecuencia y cobertura.** Capa anual desde 2018 (en el Browser aparecen 2023 y 2024; la descargada es 2024, con periodo de referencia 01/01/2024 a 31/12/2024). El metadato está fechado el 29/10/2025, unos diez meses después del año de referencia. Cobertura de países EEA38 en teselas de 100 por 100 km. La tesela `E29N17` contiene el centro de Sevilla y las cuatro esquinas de la caja usada para Landsat; de los 550 vértices del límite municipal del CNIG, solo 4 caen en la tesela vecina `E28N17`, por lo que basta una tesela para el AOI. Sirve al producto como capa de arbolado actualizada anualmente.
+- **Frecuencia y cobertura.** Capa anual desde 2018; consultado el catálogo OData de CDSE el 25/12/2026, la tesela `E29N17` R10m existe de 2018 a **2024** y **no hay edición 2025**. Descargada el 25/12/2026 la edición 2023 (`CLMS_HRLVLCC_TCD_S2023_R10m_E29N17_03035_V01_R00.zip`, 43.218.540 bytes, SHA-256 `4d90bed77df0c0d93403424728f75d974a210640d6b4e8283af84e3d008510ab`, id OData `005100f2-e52a-428d-80e3-c4df91c910c6`) mediante descarga manual única sin guardar credenciales; `src/descarga_tcd.py --importar <zip>` importa y verifica. La edición 2024 ya está en el manifest base (46.271.739 bytes, SHA-256 `6eabbc3311241df3a170cac8bd0f82931a2e64e4138a2bfa3f0354e771f20104`, id OData `b939b291-4b90-420a-bb4b-632890fe547b`), pero su ZIP no está en el raw local de esta rama y queda pendiente de traer del ZIP compartido o descargar de nuevo para verificarla. Cobertura de países EEA38 en teselas de 100 por 100 km. La tesela `E29N17` contiene el centro de Sevilla y las cuatro esquinas de la caja usada para Landsat; de los 550 vértices del límite municipal del CNIG, solo 4 caen en la tesela vecina `E28N17`, por lo que basta una tesela para el AOI. Sirve al producto como capa de arbolado actualizada anualmente.
 - **Granularidad y variables.** Fila = un píxel de 10 m de una rejilla de 10.000 x 10.000 píxeles, una banda `uint8`, sin valor de sin dato declarado, comprimida con LZW y con pirámides. Variable: porcentaje de cobertura de copa por píxel (0 a 100); el 0 significa sin arbolado, no ausencia de dato. Dentro de la caja de Landsat (858.402 píxeles) los valores van de 0 a 96, ninguno fuera del rango 0-100, un 90,8 % vale 0 y la media es 5,0. CRS EPSG:3035 (ETRS89-LAEA), distinto del EPSG:32629 de Landsat: hay que reproyectar y agregar de 10 m a 30 m. El metadato indica que se estima con un modelo CatBoost sobre bandas de Sentinel-2, con una exactitud temática objetivo del 90 %. Existe además una capa de confianza (`TCDCL`) que no se ha descargado.
-
 ## 4. Población y renta por sección censal (INE)
 
 - **Origen y acceso.** [INE](https://www.ine.es/), tres descargas manuales. Fecha de acceso: 06/12/2026 (11:47 a 11:50), sin registro.
@@ -62,7 +58,6 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
   - Valores ausentes: 4.338 filas de 31205 (2.700 vacías y 1.638 con ".") y 4.782 de 31213 (3.150 y 1.632). El significado de "." y de la celda vacía queda por aclarar con la metodología.
   - Cartografía: `SECC_CE_20240101`, polígonos con `CUSEC` (10 dígitos), `CUMUN`, `CDIS`, `CSEC`, `CPRO`, `NMUN` y otros; ETRS89 UTM huso 30N, que hay que reproyectar al CRS de Landsat (huso 29N). Se une a los CSV por `CUSEC`.
   - Compatibilidad: el municipio de Sevilla (41091) tiene 542 secciones en el Atlas y 521 en el seccionado de 2024. Las 21 que faltan en la cartografía deberían ser secciones de años anteriores sin polígono en 2024. En toda la provincia son 35 (1.404 frente a 1.369). En 2024, 20 de las 542 secciones de Sevilla no tienen renta neta por persona, lo que encaja con esa diferencia; hay que comprobarlo.
-
 ## 5. Temperatura del aire (AEMET OpenData)
 
 - **Origen y acceso.** [AEMET OpenData](https://opendata.aemet.es/centrodedescargas/inicio), API REST v2.0 (`https://opendata.aemet.es/opendata`) documentada en [opendata.aemet.es/dist](https://opendata.aemet.es/dist/index.html). Requiere una clave gratuita que llega por correo ([Obtención API Key](https://opendata.aemet.es/centrodedescargas/altaUsuario)); la entrega no fue inmediata. La clave va en la cabecera `api_key` y cada respuesta devuelve `estado`, `datos` (URL con el JSON real) y `metadatos`. Fecha de acceso: 10/12/2026. Peticiones usadas:
@@ -83,15 +78,13 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 # Fuentes de ampliación (no probadas)
 
 Útiles para el producto, pero no necesarias para la Actividad 1. No se ha intentado descargarlas: la información procede de la documentación oficial y queda por verificar.
-
 ## 6. Imperviousness Density (Copernicus HRL)
 
-- **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness); descarga con registro, ráster de 10 m y 100 m. Acceso: no probado.
-- **Condiciones de uso.** Como la ficha 3: abierto y gratuito, con atribución. Por verificar en la edición descargada.
-- **Protección y privacidad.** Sin datos personales.
-- **Frecuencia y cobertura.** Edición 2018 y capas de cambio 2015–2018 y 2018–2021; EEA-38.
-- **Granularidad y variables.** Fila = píxel de 10 m; % de sellado (0–100). Compatible con la ficha 3.
-
+- **Origen y acceso.** [WEkEO](https://wekeo.copernicus.eu/data?view=catalogue), dataset `EO:EEA:DAT:HRL:IMP` (`year=2024` **año único, no rango**, `resolution=10m`, `productType=Imperviousness Density`, bbox Sevilla `-6.03,37.35,-5.94,37.42` → `Request data` → Jobs → `Order` → `Download`); sesión web, sin credenciales en el repo. La web de [CLMS](https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness/imperviousness-density-2024) estaba en mantenimiento el 26/12/2026 y queda como alternativa (`Download by area`). Alineación elegida: **Imperviousness Density 2024** (10 m), tesela `E29N17`, que cubre Sevilla; no hay edición 2025 y la serie 3-anual más reciente es 2024 (época más cercana a 2023–2025, desviación documentada). DOI 10 m: [10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f](https://doi.org/10.2909/f0bcb6f0-d775-4218-bec1-13adea01ff8f). **Raw descargado y verificado** (`data/raw/imperviousness/CLMS_NVLCC_IMD_S2024_R10m_E29N17_03035_V01_R01.zip`, 5.735.251 bytes, SHA-256 `a6afc4aa8900f2ba16c7b0598927fe5febdbbb8c77236d8f5cdbafe1525a1b9b`, `OK` frente al manifest; dentro: `.tif` 10.000 × 10.000 px `uint8` LZW a 10 m EPSG:3035 + `.lyr`/`.qml`/`.sld`). WEkEO devolvió además la tesela vecina `E28N17` por un bbox de búsqueda más amplio, pero **queda fuera del AOI estricto** (x 2.800.000–2.900.000 frente a x 2.901.752–2.911.017 de Sevilla en EPSG:3035) y no se importa.
+- **Condiciones de uso.** Como la ficha 3: abierto y gratuito bajo el Reglamento (UE) 1159/2013, con atribución e indicar si se ha adaptado (política EEA de reutilización, verificada en el XML de la ficha 7).
+- **Protección y privacidad.** Ráster de sellado del suelo, sin datos personales.
+- **Frecuencia y cobertura.** Ediciones cada 3 años (2006–2018, 2021, 2024) con capas de cambio; EEA-38 + UK, en teselas de 100 × 100 km. Para esta muestra se usa 2024 por ser la más cercana a los veranos de referencia; 2018 + capas de cambio quedan como alternativa histórica.
+- **Granularidad y variables.** Fila = píxel de 10 m (agregable a 100 m); % de sellado artificial (0–100), `uint8`, CRS EPSG:3035 (reproyectar y agregar a 30 m para combinar con Landsat). Compatible con la ficha 3.
 ## 7. Uso del suelo (Urban Atlas, Copernicus)
 
 - **Origen y acceso.** [CLMS](https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2018) (EU Login) y [Copernicus Browser](https://browser.dataspace.copernicus.eu/) / OData de CDSE; sesión web, sin credenciales en el repo. Cobertura de Sevilla **confirmada** en OData: FUA `ES004L3_SEVILLA`. Alineación elegida: **Urban Atlas LCU 2021**, `CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831` (id OData `205cd24b-6ba1-4414-9478-eb24dd97c388`), época más cercana a 2023–2025 (no hay edición 2023–2025; ciclo 3-anual 2012/2015/2018/2021). Alternativas: 2018 (`91f6f555-4e95-4221-ad00-2602d8b6cb96`) y cambio 2018–2021 (`f44eeaae-f496-48fc-b62a-5dcacba8660a`). DOI 2018: [10.2909/fb4dffa1-6ceb-4cc0-8372-1ed354c285e6](https://doi.org/10.2909/fb4dffa1-6ceb-4cc0-8372-1ed354c285e6). **Raw descargado y verificado** (`data/raw/urban_atlas/CLMS_UA_LCU_S2021_V025ha_ES004L3_SEVILLA_03035_V01_R01_20260831.zip`, 128.373.220 bytes, SHA-256 `71305ecccaec48979247cfb6cb5d8d0a43c4cded5ac48812b02518c45361ed36`, `OK` frente al manifest; dentro: `.fgb` de 128.195.072 bytes + `.xml` ISO19115 + leyendas `.lyrx`/`.qml`/`.sld`), acorde al `ContentLength` de OData.
@@ -99,26 +92,23 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 - **Protección y privacidad.** Polígonos de uso del suelo, sin datos personales.
 - **Frecuencia y cobertura.** 3-anual (2012, 2015, 2018, 2021); 764 FUAs de más de 50.000 habitantes en EEA-38 + UK. Para esta muestra se usa la edición 2021 por ser la más cercana a los veranos de referencia (desviación documentada).
 - **Granularidad y variables.** Fila = polígono (unidad mínima de cartografía 0,25 ha en zona urbana, 1 ha en rural), 17 clases urbanas y 9 rurales, vector FlatGeobuf en EPSG:3035 (reproyectar al CRS de Landsat).
-
 ## 8. Edificios (Catastro INSPIRE)
 
-- **Origen y acceso.** [Servicios INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html): Parcela, Direcciones y Edificios por WFS y ATOM por municipios. Acceso: no probado.
-- **Condiciones de uso.** [Licencia de descarga](https://www.catastro.hacienda.gob.es/pdf/ovc/licdescargaES.pdf): se autoriza el uso, incluido el comercial, de la información **transformada**; **no** el uso público ni la difusión por internet de la información original. Hay que citar a la Dirección General del Catastro y la fecha de acceso. En el repo solo irían valores derivados. Por leer el `Licencia.pdf` propio de INSPIRE.
+- **Origen y acceso.** [Servicios INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html): Parcela, Direcciones y Edificios por WFS y ATOM por municipios, **sin login**. Fecha de acceso: 25/12/2026. El feed ATOM provincial `https://www.catastro.hacienda.gob.es/INSPIRE/buildings/41/ES.SDGC.bu.atom_41.xml` tiene 106 municipios; el de la ciudad de Sevilla es `41900-SEVILLA` (código catastral, distinto del INE 41091), con enlace a `A.ES.SDGC.BU.41900.zip` (35.431.544 bytes, SHA-256 en `raw_manifest.csv`), actualizado el **21/08/2026**, la época más cercana disponible a las tres escenas. Descarga reproducible en [`src/descarga_catastro.py`](../src/descarga_catastro.py).
+- **Condiciones de uso.** [Licencia de descarga](https://www.catastro.hacienda.gob.es/pdf/ovc/licdescargaES.pdf): se autoriza el uso, incluido el comercial, de la información **transformada**; **no** el uso público ni la difusión por internet de la información original. Hay que citar a la Dirección General del Catastro y la fecha de acceso. El `Licencia.pdf` del portal INSPIRE se conserva en `data/raw/catastro/Licencia.pdf` para referencia; en el repo solo deben ir valores derivados, nunca el GML original.
 - **Protección y privacidad.** La capa de edificios no incluye titulares; no se descargan capas con titulares.
-- **Frecuencia y cobertura.** Actualización dos veces al año.
-- **Granularidad y variables.** Fila = un edificio (polígono); identificador: referencia catastral. Altura y uso por confirmar.
-
+- **Frecuencia y cobertura.** Actualización dos veces al año; el ZIP de edificios de Sevilla contiene `building.gml`, `buildingpart.gml`, `otherconstruction.gml` y el metadata `A.ES.SDGC.BU.MD.41900.xml` (`dateStamp` 2026-08-21). No hay una versión fechada para 2023, 2024 o 2025: solo la versión vigente y la fecha de construcción/beginLifespanVersion de cada edificio.
+- **Granularidad y variables.** Fila = un edificio (polígono, 2D); identificador: referencia catastral (`bu-core2d:externalReference`). El GML incluye `conditionOfConstruction`, `dateOfConstruction`, `beginLifespanVersion` y geometría en **EPSG:25830** (UTM 30N, reproyectar a 29N), pero **no incluye altura ni uso del edificio** (verificado en `building.gml` y `buildingpart.gml`), por lo que no sirve por sí solo para estimar sombra o volumen construido.
 ## 9. Reflectancia y NDVI (Sentinel-2 L2A)
 
-- **Origen y acceso.** [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/); descarga o API STAC, bandas de 10, 20 y 60 m. Acceso: no probado.
+- **Origen y acceso.** [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/); bandas de 10, 20 y 60 m. Descarga manual única desde el [Copernicus Browser](https://browser.dataspace.copernicus.eu/) (sesión web, sin credenciales en `.env`), mejor pasada limpia de cada julio sobre `T30STG`: 2023 `S2A_MSIL2A_20230730T110621_N0510_R137_T30STG_20241018T205536.SAFE.zip` (1.221.111.485 bytes, SHA-256 `736bd112bd260c31227f48bd29eb0379b78e5af2c2388255185fb19c214e997a`; el producto se reprocesó y su fecha de generación pasó de `20240913T184310` a `20241018T205536`, mismo id `25cd0cc5-ee22-4913-9b6e-a005b43b788c`), 2024 `S2B_MSIL2A_20240709T110619_N0510_R137_T30STG_20240709T124154.SAFE.zip` (1.221.675.040 bytes, SHA-256 `9786089017ebec4fc937ee38cd264f5bf7c35192561cb09421a2fc74478dbdb9`; id `00e2fc87-194f-4460-b2cc-708b32bacbeb`), 2025 `S2A_MSIL2A_20250731T110651_N0511_R137_T30STG_20250731T163616.SAFE.zip` (1.232.958.697 bytes, SHA-256 `5616706574d2928cca810afecc20a2e71807e2d2b4ee29d672c207edbc9ddde5`; id `b4be5f67-ce0d-49a4-ae1b-d7355bce8d4e`). **Raw descargado y verificado** 3/3 frente al manifest (`python src/descarga_sentinel2.py` → `Raw de Sentinel-2 completo y verificado frente al manifest.`), sin descomprimir en `data/raw/sentinel2/`; los 3 tamaños coinciden con `ContentLength` de OData.
 - **Condiciones de uso.** Libre, completo y abierto bajo el [aviso legal Sentinel](https://dataspace.copernicus.eu/node/10). Cita: "Contains modified Copernicus Sentinel data [año]". Por verificar la versión vigente.
 - **Protección y privacidad.** Sin datos personales.
 - **Frecuencia y cobertura.** Revisita de ~5 días; global; desde 2015.
 - **Granularidad y variables.** Fila = píxel de 10–60 m; NDVI = (B8 − B4) / (B8 + B4). Compatible con Landsat tras remuestreo.
-
 ## 10. Albedo derivado de Sentinel-2
 
-- **Origen y acceso.** No se descarga: se calcularía con las bandas de Sentinel-2 (ficha 9) mediante la fórmula de Liang. Acceso: no probado.
+- **Origen y acceso.** No se descarga por separado: se calcula con las bandas de Sentinel-2 (ficha 9) mediante la fórmula de Liang, reutilizando el mismo raw `data/raw/sentinel2/` (tres pasadas de julio 2023/2024/2025 sobre `T30STG`, descarga única desde el navegador sin credenciales en `.env`). Script de importación y verificación propio de esta rama: `src/descarga_sentinel2.py`. **Raw verificado 3/3** el 27/12/2026 frente al manifest de esta rama (`Raw de Sentinel-2 completo y verificado frente al manifest.`), con los mismos SHA-256 que la rama de NDVI.
 - **Condiciones de uso.** Hereda las de Sentinel-2; el derivado puede publicarse citando fuente y método.
 - **Protección y privacidad.** Sin datos personales.
 - **Frecuencia y cobertura.** La de Sentinel-2.
@@ -127,7 +117,6 @@ Una ficha por fuente utilizada o propuesta. Las fuentes cuyo acceso no se ha con
 # Fuentes descartadas (no probadas)
 
 Propuestas en el diseño inicial y descartadas para el MVP. No se ha intentado descargarlas.
-
 ## 11. LST a 1 km (MODIS MOD11A1 / MYD11A1, NASA LP DAAC)
 
 - **Origen y acceso.** [AppEEARS](https://appeears.earthdatacloud.nasa.gov/) o Earthdata Search; cuenta Earthdata. Acceso: no probado.
@@ -136,7 +125,6 @@ Propuestas en el diseño inicial y descartadas para el MVP. No se ha intentado d
 - **Frecuencia y cobertura.** Diaria desde 2000 (Terra) y 2002 (Aqua); global.
 - **Granularidad y variables.** Fila = píxel de 1 km (`LST_Day_1km`, `LST_Night_1km`).
 - **Motivo del descarte.** Resolución demasiado gruesa para distinguir barrios.
-
 ## 12. LST a 70 m (ECOSTRESS ECO_L2T_LSTE, NASA LP DAAC)
 
 - **Origen y acceso.** [Catálogo Earthdata](https://www.earthdata.nasa.gov/data/catalog/lpcloud-eco-l2t-lste-002); LST y emisividad L2 Global 70 m V002; cuenta Earthdata. Acceso: no probado.
